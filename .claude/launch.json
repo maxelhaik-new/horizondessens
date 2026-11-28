@@ -24,6 +24,15 @@
         "3005"
       ],
       "port": 3005
+    },
+    {
+      "name": "prod-local",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "npm run build && npx next start -p 3010"
+      ],
+      "port": 3010
     }
   ]
 }

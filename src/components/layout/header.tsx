@@ -194,9 +194,9 @@ export function Header() {
         <div
           data-cms-hide
           className={cn(
-            "fixed inset-x-0 bottom-0 z-40 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[opacity,translate] duration-500 ease-soft sm:hidden",
+            "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 transition-[opacity,scale] duration-500 ease-soft sm:hidden",
             (open || heroCtaVisible) &&
-              "pointer-events-none translate-y-4 opacity-0",
+              "pointer-events-none scale-95 opacity-0",
           )}
           aria-hidden={open || heroCtaVisible}
           inert={open || heroCtaVisible}
