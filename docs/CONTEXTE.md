@@ -4,6 +4,7 @@
 > - La v0.2 a intégré les visuels d'Élodie (§5 et §12bis).
 > - La v0.3 intègre les **réponses de Maxime au questionnaire (§13 Décisions, qui priment sur les ❓ antérieurs)**.
 > - La v0.4 ajoute les arbitrages techniques validés et l'**analyse du concurrent Sensoa (§14)**.
+> - **Mise à jour du 28/11/2026** : site en ligne sur horizondessens.fr (26/11), Stripe en mode réel (27/11), e-mails de la carte cadeau, page « paiement interrompu », SEO après la mise en ligne (§13 et §15).
 > **Sources** :
 > - [site-actuel.md](site-actuel.md) : scraping intégral de horizondessens.fr, fait le 23/11/2026.
 > - [transcription-rdv-cadrage-2026-11-13.md](transcription-rdv-cadrage-2026-11-13.md) : RDV de cadrage du 13/11/2026 entre Maxime et Élodie. Transcription automatique, donc certains noms peuvent être déformés.
@@ -292,6 +293,18 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - **PDF généré à la charte du site** (A5 paysage), en attendant éventuellement un fond Canva d'Élodie.
 - **Paiement par carte bancaire** (Apple Pay et Google Pay compris), pas de Klarna ni autres moyens. Prix lus dans les prestations (aucun produit saisi dans Stripe). Pas de TVA (franchise en base).
 
+#### Cartes cadeaux : mode réel, e-mails, incidents de paiement (27-28/11/2026)
+- **Stripe en mode réel depuis le 27/11** : compte d'Élodie activé, Maxime administrateur, clé live restreinte et webhook live `https://horizondessens.fr/api/stripe/webhook` posés par Maxime dans Vercel (Production). Checkout s'ouvre en `cs_live_`. Les clés live ne passent jamais par une conversation.
+- **Interrupteurs sur Vercel** (Production, puis redéployer) : `GIFT_CARD_PAYMENTS=off` coupe le paiement en ligne (repli vers `/contact#ecrire`) ; `GIFT_CARD_TEST_AMOUNT_CENTS` (ex. `100`) facture la carte 1h à ce montant sans changer l'affichage, pour un achat réel de test. **À supprimer après le test.**
+- **E-mail à l'acheteur** : il tombait dans l'onglet « Promotions » de Gmail. Compromis retenu par Maxime : charte du site (fond papier, carte claire, Goudy et Source Sans), mais lettre à la première personne signée Élodie, nom du site en texte (pas de logo en image), pas de bouton, un seul lien (« réserver »), expéditeur « Élodie · Horizon des Sens ». Gmail juge aussi l'historique du destinataire et la réputation (jeune) du domaine : aucun classement n'est garanti, tester vers une adresse Gmail neuve.
+- **Test d'envoi réservé aux éditeurs** : connecté sur `/admin`, un panneau discret en bas de `/carte-cadeau` envoie PDF et e-mails exactement comme le webhook (même fonction `deliverGiftCard`), avec une commande fictive : rien dans Stripe, copie au salon marquée « [Test] ». Invisible pour les visiteurs.
+- **Incidents de paiement** (28/11) :
+  - *carte refusée, 3-D Secure échoué, fonds insuffisants* : gérés **par Stripe sur sa page** (message et nouvel essai), rien n'arrive sur le site ;
+  - *retour arrière depuis Stripe* : page **`/carte-cadeau/paiement-interrompu?carte=…`** (« aucun montant n'a été débité », « Reprendre le paiement » sur la même carte, téléphone et contact) ;
+  - *Stripe injoignable à la création du paiement* : même page avec `&raison=erreur` (« Réessayer ») ;
+  - *retour sur `/merci` sans paiement validé* : message « Paiement non confirmé » (existait déjà).
+  - Le webhook n'écoute que les succès : un échec ne déclenche rien à envoyer. **Aucun réglage Stripe ou Vercel à ajouter.** Seuls moyens de paiement : carte, donc pas de paiement différé qui échouerait après coup.
+
 ### Revue d'ensemble avant déploiement (26/11/2026)
 - **Carte cadeau généraliste** (décision de Maxime) : plus seulement Kobido. Deux cartes « **Séance 1h** » (100 €, Kobido) et « **Séance 1h15** » (120 €, le soin de son choix parmi toute la carte). Prix = tarif le plus bas de la durée (`src/lib/gift-cards.ts`). **Pour un soin plus cher (5 Continents, 135 €), la différence se règle au salon** (CGV) : règle posée par Claude, **à confirmer par Élodie**. Plus de carte « sur demande » : toutes les pages de soin renvoient vers `/carte-cadeau`. Les aperçus image ont été mis à jour par Maxime. Le PDF affiche « Séance 1h15 ».
 - **Abonnement** : uniquement Kobido (réponse d'Élodie). Retiré des 4 autres pages de soin.
@@ -432,7 +445,8 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 
   Sans impact sur l'ancien site ni sur la messagerie d'Élodie (MX principaux intacts). Valeurs à recontrôler dans Resend (ou via le MCP `get-domain`) au moment de les saisir.
 - [x] **Domaine vérifié dans Resend le 24/11/2026** (4 enregistrements « verified »). Envoi testé depuis `contact@horizondessens.fr` : délivré.
-- [x] Sur **Vercel** : `CONTACT_FROM_EMAIL="Horizon des Sens <contact@horizondessens.fr>"` (Production et Preview), `CONTACT_TO_EMAIL=e.nguyen@horizondessens.fr` en **Production**, `maxelhaik@gmail.com` en **Preview** (essais sans déranger Élodie). Mis à jour et production redéployée le 24/11/2026.
+- [ ] ⚠️ **`CONTACT_TO_EMAIL` en Production pointe vers une adresse de Maxime** depuis la mise en ligne (phase de test, 26/11) : le repasser sur `e.nguyen@horizondessens.fr` quand Maxime valide (formulaire de contact et copies des cartes cadeaux).
+- [x] Sur **Vercel** : `CONTACT_FROM_EMAIL="Horizon des Sens <contact@horizondessens.fr>"` (Production et Preview), `CONTACT_TO_EMAIL=e.nguyen@horizondessens.fr` en **Production** (remplacé ensuite, voir ci-dessus), `maxelhaik@gmail.com` en **Preview** (essais sans déranger Élodie). Mis à jour et production redéployée le 24/11/2026.
 - [x] Supprimer le projet Vercel en double `horizondessens-y5z8`.
 - [ ] **Régénérer la clé Resend** (l'actuelle a été collée dans une conversation) et la remplacer dans Vercel et `.env.local`.
 - [x] `.env.local` : expéditeur `contact@horizondessens.fr` ; destinataire laissé à `maxelhaik@gmail.com` pour les essais locaux (24/11/2026).
@@ -452,16 +466,19 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 
 ### Cartes cadeaux (Stripe)
 - [x] **Paiement branché** (24/11/2026, mode test) : Stripe Checkout, saisie du bénéficiaire, de « De la part de » et d'un petit mot sur la page Stripe, PDF généré à la charte, e-mail à l'acheteur avec le PDF, copie à Élodie, registre dans Stripe (recherche par numéro), page `/carte-cadeau/merci`, téléchargement du PDF, webhook `/api/stripe/webhook`. Testé de bout en bout en local (carte de test).
-- [ ] **Élodie active son compte Stripe** (identité, IBAN) : aujourd'hui `charges_enabled: false`. Vérifier le nom affiché (« environnement de test ELODIE NGUYEN ») et le libellé bancaire (`HORIZONDESSENS.FR`).
+- [x] **Élodie active son compte Stripe** (27/11/2026). Avant : `charges_enabled: false`. Vérifier le nom affiché (« environnement de test ELODIE NGUYEN ») et le libellé bancaire (`HORIZONDESSENS.FR`).
 - [x] **Webhook de test** créé le 24/11/2026 (`we_1UfMElIKYew1AWjwNfm76vjE`) : `https://horizondessens.vercel.app/api/stripe/webhook`, événements `checkout.session.completed` et `checkout.session.async_payment_succeeded`. Actif dès que le code est poussé et déployé.
 - [x] **Variables de test sur Vercel** (Production et Preview, 24/11/2026) : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (secret du webhook de test), `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
-- [ ] **À la bascule (live)** : créer dans le compte live d'Élodie le webhook `https://horizondessens.fr/api/stripe/webhook` (mêmes événements), puis remplacer en **Production** les 3 variables par les valeurs live et son nouveau secret (Preview garde le test). Supprimer le webhook de test s'il n'est plus utile. Les clés live ne passent jamais par une conversation.
+- [x] **Live en Production** (27/11/2026, fait par Maxime) ; reste à supprimer le webhook de test s'il ne sert plus. Consigne d'origine : créer dans le compte live d'Élodie le webhook `https://horizondessens.fr/api/stripe/webhook` (mêmes événements), puis remplacer en **Production** les 3 variables par les valeurs live et son nouveau secret (Preview garde le test). Supprimer le webhook de test s'il n'est plus utile. Les clés live ne passent jamais par une conversation.
 - [x] **Domaine Resend vérifié** (24/11/2026) : la carte peut partir chez l'acheteur. Reste à refaire un achat test vers une autre adresse.
 - [ ] **Régénérer la clé secrète Stripe de test** (collée dans une conversation) et mettre à jour `.env.local`, Vercel (Production et Preview) et l'entrée locale du MCP Stripe (`~/.claude.json`).
 - [ ] Faire valider le PDF par Élodie (ou le caler sur son modèle Canva plus tard). **PDF refait le 26/11/2026** : 2 pages au format de la carte (210 × 137 mm), recto identique au visuel des mockups, page de détails claire.
 - [ ] Faire valider par Élodie l'accroche du recto selon la durée (« une heure rien que pour vous » / « une heure et quart rien que pour vous »).
 - [ ] Faire valider par Élodie la **carte cadeau généraliste** (26/11/2026) : séance 1h (Kobido) / 1h15 (tous les soins), différence réglée au salon pour le 5 Continents.
-- [ ] Paiement de test puis paiement réel remboursé.
+- [x] Test d'envoi (PDF + e-mails) via le panneau éditeurs : reçu (28/11/2026).
+- [x] Page « paiement interrompu » (retour depuis Stripe, Stripe en erreur) (28/11/2026).
+- [ ] **Paiement réel à 1 € puis remboursement** (Maxime), puis **supprimer `GIFT_CARD_TEST_AMOUNT_CENTS`** sur Vercel et redéployer.
+- [ ] Vérifier l'onglet Gmail de l'e-mail acheteur avec une adresse qui n'a jamais reçu d'e-mail du site.
 
 ### CMS (Supabase) — voir [cms.md](cms.md)
 - [x] Mini-CMS : édition en place (mode édition = Draft Mode), brouillons, publication, images (bucket `cms-media`), `getContent()` lu depuis Supabase avec repli sur `defaults.ts` (23-24/11/2026).
@@ -471,7 +488,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [x] **SMTP Resend dans Supabase Auth** (24/11/2026) : `smtp.resend.com:465`, clé Resend dédiée « Supabase SMTP (auth CMS) » (envoi seul, limitée au domaine), expéditeur « Horizon des Sens <contact@horizondessens.fr> », 30 e-mails/h. Modèles **invitation** et **mot de passe oublié** en français (`supabase/templates/`). « Mot de passe oublié » testé : délivré.
 - [x] **Réappliquer les modèles d'e-mails Supabase** (fait le 26/11/2026) (`supabase/templates/`, refaits à la charte le 26/11/2026 : logo, polices, couleurs) par l'API de gestion (docs/cms.md §« E-mails »), **avant** d'inviter Élodie.
 - [ ] Inviter Élodie (possible dès maintenant ; le lien pointera vers la Site URL tant qu'elle est en localhost : attendre la mise en ligne ou passer `redirect_to` vers `horizondessens.vercel.app`).
-- [ ] À la mise en ligne : Supabase Auth **Site URL** → `https://horizondessens.fr` (aujourd'hui `http://localhost:3005`).
+- [x] Supabase Auth **Site URL** → `https://horizondessens.fr` (à la bascule, 26/11/2026).
 - [x] Ligne de test `home.hero.lead` (« TEST CMS… ») retirée (24/11/2026).
 - [ ] Désactiver les inscriptions publiques dans Supabase Auth (Authentication → Sign In / Providers → « Allow new users to sign up » : off). Sans effet sur la sécurité du CMS (seuls les comptes de `cms_editors` éditent), mais plus propre.
 - [ ] **Révoquer le jeton d'accès Supabase** `sbp_…` collé dans une conversation (Account → Access Tokens).
@@ -489,7 +506,8 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [ ] Vérifier les redirections 308 des anciennes URL PHP (`next.config.ts`) sur le domaine réel.
 - [ ] Tester les données structurées (test des résultats enrichis de Google) et l'aperçu de partage (Facebook, WhatsApp).
 - [ ] Audit final : Lighthouse (performance, accessibilité), `/impeccable audit` et `polish`, test mobile réel (iOS et Android).
-- [ ] Google Search Console : propriété de domaine (TXT chez OVH), envoi du sitemap.
+- [x] Audit du site en ligne (28/11/2026) : metas, canonical, partage, robots, sitemap, JSON-LD en place ; anciennes URL `massage-details?id=N`, `/massage`, `/fidelite` redirigées ; `noindex` sur `*.vercel.app` ; IndexNow (`npm run seo:indexnow`).
+- [ ] Google Search Console : propriété de domaine (TXT chez OVH), envoi du sitemap, demande d'indexation (étapes : [seo/indexation-google.md](seo/indexation-google.md)). Une vérification Google existe déjà dans la zone : retrouver le compte (Élodie ?).
 - [ ] **Fiche Google Business Profile** (Élodie) : nouvelle adresse, horaires, catégories, lien du site et de réservation, services, photos ; nom exact « Horizon des Sens » ; attention à la confusion avec la fiche Sensoa (même adresse). Puis demander des avis et y répondre.
 - [ ] Cohérence NAP : nouvelle adresse sur Facebook, Instagram, SimplyBook, PagesJaunes et annuaires ; demander un lien depuis l'annuaire des praticiens M5C.
 
@@ -499,7 +517,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [ ] **La veille : TTL des enregistrements du site à 300 s** (agent, à garder en tête).
 - [x] Vercel : ajouter `horizondessens.fr` (principal) et `www` (redirection). (26/11/2026)
 - [x] OVH : A racine → Vercel ; `www` nettoyé (A, MX, TXT d'hébergement) puis CNAME Vercel ; recharger la zone. **Messagerie, Resend et vérification Google intacts.**
-- [x] Redéployer la production (indexation), Site URL Supabase → `https://horizondessens.fr`.
+- [x] Redéployer la production (indexation), Site URL Supabase → `https://horizondessens.fr`. **Site en ligne le 26/11/2026.**
 - [ ] Contrôles en production (HTTPS, www, redirections 308, robots, contact, carte cadeau réelle remboursée, CMS, e-mails, messagerie d'Élodie).
 - [ ] L'ancien site n'est pas supprimé (retour arrière : A → `87.98.154.146`).
 - [ ] Après : Search Console, fiche Google, sécurité (jeton `sbp_`, clés de test régénérées, inscriptions Supabase fermées), invitation d'Élodie, dépôt GitHub en **privé**.
