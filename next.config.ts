@@ -39,6 +39,14 @@ const nextConfig: NextConfig = {
         source: "/fonts/email/:file*",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },
+      // Adresses techniques Vercel (*.vercel.app) : même contenu que
+      // horizondessens.fr, à ne jamais indexer (contenu dupliqué). Le vrai
+      // domaine n'est pas concerné. Voir docs/seo/strategie-seo.md §5.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(?<host>.*)\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
   // Anciennes URL du site PHP → nouvelles pages (308, conserve le SEO).
@@ -47,14 +55,16 @@ const nextConfig: NextConfig = {
     return [
       { source: "/index", destination: "/", permanent: true },
       { source: "/index.php", destination: "/", permanent: true },
-      { source: "/massage", destination: "/#soins", permanent: true },
-      { source: "/massage-details", destination: "/#soins", permanent: true },
+      // Ancienne liste des massages → page des soins et tarifs. Les fiches
+      // `/massage-details?id=N` sont redirigées par `src/proxy.ts` (URL propre,
+      // sans le paramètre `id`).
+      { source: "/massage", destination: "/reserver", permanent: true },
       {
         source: "/carte_cadeau",
         destination: "/carte-cadeau",
         permanent: true,
       },
-      { source: "/fidelite", destination: "/#abonnement", permanent: true },
+      { source: "/fidelite", destination: "/kobido", permanent: true },
       { source: "/about-us", destination: "/le-salon", permanent: true },
       { source: "/contact-us", destination: "/contact", permanent: true },
       { source: "/rdv", destination: "/reserver", permanent: true },

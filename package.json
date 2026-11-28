@@ -16,7 +16,8 @@
     "supabase:templates": "node scripts/supabase-auth-templates.mjs",
     "test:cms": "node --env-file-if-exists=.env.local --import tsx --test tests/cms.integration.test.ts",
     "simplybook:services": "node scripts/simplybook-services.mjs",
-    "test:mobile": "playwright test"
+    "test:mobile": "playwright test",
+    "seo:indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

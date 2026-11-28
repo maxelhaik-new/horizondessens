@@ -23,6 +23,8 @@ export const routes = {
   carteCadeauCommander: "/carte-cadeau/commander",
   /** Retour après paiement (`?session_id=`), non indexé. */
   carteCadeauMerci: "/carte-cadeau/merci",
+  /** Paiement annulé ou impossible (`?carte=&raison=erreur`), non indexé. */
+  carteCadeauInterrompu: "/carte-cadeau/paiement-interrompu",
   /** Téléchargement du PDF d'une carte payée (`?session_id=`). */
   carteCadeauPdf: "/carte-cadeau/pdf",
   contact: "/contact",

@@ -79,7 +79,10 @@ Par ordre d'intérêt :
 | Icônes | `src/app/favicon.ico`, `icon.png`, `apple-icon.png` | symbole du logo sur fond papier (provisoire, comme le logo) |
 | Manifeste | `src/app/manifest.ts` | nom, couleurs, icônes |
 | Page 404 | `src/app/not-found.tsx` | statut 404, `noindex`, liens vers l'accueil, le Kobido et la réservation |
-| Redirections | `next.config.ts` | anciennes URL PHP → nouvelles pages (308) |
+| Redirections | `next.config.ts`, `src/proxy.ts` | anciennes URL PHP → nouvelles pages (308) ; `massage-details?id=N` → le soin correspondant (proxy, sans le paramètre) |
+| Adresse Vercel | `next.config.ts` (`headers`) | `X-Robots-Tag: noindex` sur `*.vercel.app` (le build de production y est aussi servi) |
+| IndexNow | `public/<clé>.txt`, `scripts/indexnow.mjs` | `npm run seo:indexnow` après un déploiement qui change du contenu (Bing, Yandex…) |
+| Réindexation Google | `docs/seo/indexation-google.md` | étapes manuelles Search Console, sitelinks, suivi |
 
 ## 6. Règles pour les contenus à venir
 

@@ -1,4 +1,5 @@
 import { createGiftCardCheckout } from "@/lib/gift-card/checkout";
+import { getStripe } from "@/lib/gift-card/stripe";
 import { getGiftCard } from "@/lib/gift-cards";
 import { routes } from "@/lib/navigation";
 
@@ -7,9 +8,11 @@ import { routes } from "@/lib/navigation";
  * carte ») : crée la session Stripe Checkout et y redirige (303). La suite
  * (PDF, e-mails, registre) : webhook `/api/stripe/webhook` et page
  * `/carte-cadeau/merci`. Voir `src/lib/gift-card/`.
- * Sans Stripe configuré, en cas d'erreur ou si le paiement en ligne est
- * coupé (`GIFT_CARD_PAYMENTS=off` sur Vercel, puis redéployer) : repli vers
- * le formulaire de contact, pour commander auprès d'Élodie.
+ * - Paiement en ligne coupé (`GIFT_CARD_PAYMENTS=off` sur Vercel, puis
+ *   redéployer) ou Stripe non configuré : formulaire de contact, pour
+ *   commander auprès d'Élodie.
+ * - Stripe en erreur (panne, refus de l'API) : page « paiement
+ *   interrompu », qui propose de réessayer ou d'écrire.
  */
 const paymentsOff = () => process.env.GIFT_CARD_PAYMENTS === "off";
 
@@ -26,11 +29,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const checkoutUrl = paymentsOff()
-    ? null
-    : await createGiftCardCheckout(card, base.origin);
+  if (paymentsOff() || !getStripe()) {
+    return Response.redirect(new URL(`${routes.contact}#ecrire`, base), 303);
+  }
+
+  const checkoutUrl = await createGiftCardCheckout(card, base.origin);
   return Response.redirect(
-    checkoutUrl ?? new URL(`${routes.contact}#ecrire`, base),
+    checkoutUrl ??
+      new URL(
+        `${routes.carteCadeauInterrompu}?carte=${card.id}&raison=erreur`,
+        base,
+      ),
     303,
   );
 }

@@ -30,7 +30,7 @@ export const isIndexable = (() => {
 })();
 
 /** Date de dernière mise à jour des contenus (sitemap). Le CMS la fournira. */
-export const contentUpdatedAt = "2026-11-23";
+export const contentUpdatedAt = "2026-11-28";
 
 /** Identifiants stables des entités JSON-LD (références croisées par `@id`). */
 export const ids = {
@@ -214,7 +214,7 @@ export const siteGraph = {
         dayOfWeek: site.hours.schemaDays,
         ...slot,
       })),
-      priceRange: "100 € – 120 €",
+      priceRange: "100 € – 135 €",
       currenciesAccepted: "EUR",
       founder: { "@id": ids.practitioner },
       employee: { "@id": ids.practitioner },

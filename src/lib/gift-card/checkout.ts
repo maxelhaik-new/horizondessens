@@ -128,7 +128,8 @@ export async function createGiftCardCheckout(
       metadata,
       payment_intent_data: { description: `${label} · ${code}`, metadata },
       success_url: `${origin}${routes.carteCadeauMerci}?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}${routes.carteCadeau}#formules`,
+      // Flèche « retour » de Stripe : page qui propose de reprendre.
+      cancel_url: `${origin}${routes.carteCadeauInterrompu}?carte=${card.id}`,
     });
     return session.url;
   } catch (error) {

@@ -164,6 +164,13 @@ Vérifié : typecheck, lint, format, `content:check` et build OK, page statique.
 - **Champs de formulaire en 16 px sous `md`** (pas de zoom automatique d'iOS) ; `viewportFit: "cover"` et barre « Réserver » au-dessus de `safe-area-inset-bottom`.
 - Vérifié : typecheck, lint, build ; menu (ouverture, sous-menu, retour, fermeture, 320 px), rails, module (champs après choix d'un créneau, **sans envoi**). **Non testé** : vrai iPhone / Safari, vrai toucher sur les rails (Chromium émulé seulement).
 
+## Référencement après la mise en ligne (28/11/2026)
+- Audit du site en ligne : titles, descriptions, canonical, Open Graph, images de partage, icônes, robots, sitemap, JSON-LD et H1 en place sur toutes les pages. Google affichait encore l'ancien site (Saint-Pierre-des-Corps) deux jours après la bascule.
+- Corrigé : anciennes fiches `massage-details?id=N` → soin correspondant (`src/proxy.ts`, URL propre) ; `/massage` → `/reserver`, `/fidelite` → `/kobido` ; `X-Robots-Tag: noindex` sur `*.vercel.app` ; `priceRange` 100–135 € ; `contentUpdatedAt` 28/11.
+- **IndexNow** : clé `public/e9580f8f79355ab3d3bee0ff9769abf9.txt`, `npm run seo:indexnow` (Bing et autres, pas Google).
+- **Google** : pas d'API pour demander l'indexation → étapes manuelles dans [docs/seo/indexation-google.md](docs/seo/indexation-google.md). Une propriété Search Console de domaine existe déjà (TXT `google-site-verification=dfDHF5…` dans la zone) : à retrouver (compte d'Élodie ?) ou en créer une ; Claude ajoute le TXT via le MCP OVH sur la valeur fournie par Maxime.
+- Vercel a mis mon IP sous « challenge » (403) après une quarantaine de requêtes rapides : protection anti-DDoS par défaut, pas de règle de pare-feu sur le projet ; les robots vérifiés (Googlebot) n'y sont pas soumis.
+
 ## Stripe en mode réel (27/11/2026)
 - Compte d'Élodie activé ; Maxime invité (Administrateur) ; clés live (clé secrète restreinte « accès complet sauf opérations sensibles », nommée `Site horizondessens.fr – cartes cadeaux (Vercel)`) et webhook live `https://horizondessens.fr/api/stripe/webhook` posés par Maxime dans Vercel (Production). `GIFT_CARD_PAYMENTS` retiré, production redéployée : Checkout s'ouvre en `cs_live_` (vérifié). Le site n'utilise pas de produits Stripe (`price_data` à la volée). Reste : achat réel puis remboursement (Maxime), `CONTACT_TO_EMAIL` → Élodie.
 

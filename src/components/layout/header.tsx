@@ -18,6 +18,7 @@ const lightPages: readonly string[] = [
   routes.salon,
   routes.carteCadeau,
   routes.carteCadeauMerci,
+  routes.carteCadeauInterrompu,
   routes.reserver,
   routes.contact,
 ];
