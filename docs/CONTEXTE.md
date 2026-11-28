@@ -303,7 +303,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
   - *retour arrière depuis Stripe* : page **`/carte-cadeau/paiement-interrompu?carte=…`** (« aucun montant n'a été débité », « Reprendre le paiement » sur la même carte, téléphone et contact) ;
   - *Stripe injoignable à la création du paiement* : même page avec `&raison=erreur` (« Réessayer ») ;
   - *retour sur `/merci` sans paiement validé* : message « Paiement non confirmé » (existait déjà).
-  - Le webhook n'écoute que les succès : un échec ne déclenche rien à envoyer. **Aucun réglage Stripe ou Vercel à ajouter.** Seuls moyens de paiement : carte, donc pas de paiement différé qui échouerait après coup.
+  - Le webhook n'écoute que les succès : un échec ne déclenche rien à envoyer. **Aucun réglage Stripe ou Vercel à ajouter, ni de second webhook** (le retour arrière est une simple redirection `cancel_url`, pas un événement). Seuls moyens de paiement : carte, donc pas de paiement différé qui échouerait après coup.
 
 ### Revue d'ensemble avant déploiement (26/11/2026)
 - **Carte cadeau généraliste** (décision de Maxime) : plus seulement Kobido. Deux cartes « **Séance 1h** » (100 €, Kobido) et « **Séance 1h15** » (120 €, le soin de son choix parmi toute la carte). Prix = tarif le plus bas de la durée (`src/lib/gift-cards.ts`). **Pour un soin plus cher (5 Continents, 135 €), la différence se règle au salon** (CGV) : règle posée par Claude, **à confirmer par Élodie**. Plus de carte « sur demande » : toutes les pages de soin renvoient vers `/carte-cadeau`. Les aperçus image ont été mis à jour par Maxime. Le PDF affiche « Séance 1h15 ».
@@ -445,7 +445,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 
   Sans impact sur l'ancien site ni sur la messagerie d'Élodie (MX principaux intacts). Valeurs à recontrôler dans Resend (ou via le MCP `get-domain`) au moment de les saisir.
 - [x] **Domaine vérifié dans Resend le 24/11/2026** (4 enregistrements « verified »). Envoi testé depuis `contact@horizondessens.fr` : délivré.
-- [ ] ⚠️ **`CONTACT_TO_EMAIL` en Production pointe vers une adresse de Maxime** depuis la mise en ligne (phase de test, 26/11) : le repasser sur `e.nguyen@horizondessens.fr` quand Maxime valide (formulaire de contact et copies des cartes cadeaux).
+- [x] **`CONTACT_TO_EMAIL` en Production = `e.nguyen@horizondessens.fr,maxelhaik@gmail.com`** (28/11/2026) : Élodie reçoit les messages et les copies des cartes cadeaux, Maxime aussi pendant les premières semaines (plusieurs adresses séparées par des virgules, la première sert d'adresse de réponse aux acheteurs). [ ] Retirer l'adresse de Maxime à la fin de la période de suivi.
 - [x] Sur **Vercel** : `CONTACT_FROM_EMAIL="Horizon des Sens <contact@horizondessens.fr>"` (Production et Preview), `CONTACT_TO_EMAIL=e.nguyen@horizondessens.fr` en **Production** (remplacé ensuite, voir ci-dessus), `maxelhaik@gmail.com` en **Preview** (essais sans déranger Élodie). Mis à jour et production redéployée le 24/11/2026.
 - [x] Supprimer le projet Vercel en double `horizondessens-y5z8`.
 - [ ] **Régénérer la clé Resend** (l'actuelle a été collée dans une conversation) et la remplacer dans Vercel et `.env.local`.
@@ -477,7 +477,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [ ] Faire valider par Élodie la **carte cadeau généraliste** (26/11/2026) : séance 1h (Kobido) / 1h15 (tous les soins), différence réglée au salon pour le 5 Continents.
 - [x] Test d'envoi (PDF + e-mails) via le panneau éditeurs : reçu (28/11/2026).
 - [x] Page « paiement interrompu » (retour depuis Stripe, Stripe en erreur) (28/11/2026).
-- [ ] **Paiement réel à 1 € puis remboursement** (Maxime), puis **supprimer `GIFT_CARD_TEST_AMOUNT_CENTS`** sur Vercel et redéployer.
+- [x] Paiement réel à 1 € (Maxime), puis **`GIFT_CARD_TEST_AMOUNT_CENTS` supprimé** sur Vercel (28/11/2026) : la carte 1h est de nouveau facturée 100 €. Le panneau de test des éditeurs reste en place.
 - [ ] Vérifier l'onglet Gmail de l'e-mail acheteur avec une adresse qui n'a jamais reçu d'e-mail du site.
 
 ### CMS (Supabase) — voir [cms.md](cms.md)

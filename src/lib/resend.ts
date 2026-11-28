@@ -31,6 +31,20 @@ export type Email = {
 export type SendResult =
   { ok: true } | { ok: false; reason: "unconfigured" | "rejected" | "network" };
 
+/**
+ * Destinataires côté salon (formulaire de contact, copies des cartes
+ * cadeaux) : CONTACT_TO_EMAIL, plusieurs adresses séparées par des
+ * virgules. La première est l'adresse de réponse donnée aux acheteurs :
+ * mettre celle d'Élodie en tête.
+ */
+export function salonRecipients(fallback: string): string[] {
+  const list = (process.env.CONTACT_TO_EMAIL ?? "")
+    .split(",")
+    .map((address) => address.trim())
+    .filter(Boolean);
+  return list.length ? list : [fallback];
+}
+
 export function isEmailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL);
 }

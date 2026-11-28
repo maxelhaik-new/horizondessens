@@ -22,7 +22,7 @@ La zone DNS contient déjà un enregistrement `google-site-verification=dfDHF5�
 2. Sinon, avec le compte de Maxime : **Ajouter une propriété → Domaine** → `horizondessens.fr` → Google affiche un enregistrement TXT `google-site-verification=…`.
 3. **Envoyer cette valeur à Claude** : il l'ajoute dans la zone OVH via le MCP (TXT à la racine, à côté de l'existant, sans toucher au reste) et recharge la zone. Puis cliquer sur **Valider** (quelques minutes à une heure).
 
-> ✅ **28/11/2026** : TXT `google-site-verification=1Rsc5e2…` (propriété de Maxime) ajouté à la racine via le MCP OVH (id 5452286519), zone rechargée, visible sur 8.8.8.8. **Propriété validée par Maxime le 28/11.** L'ancien code `dfDHF5…` est **conservé** tant qu'on ne sait pas à qui il appartient (voir la liste des propriétaires dans Search Console).
+> ✅ **28/11/2026** : TXT `google-site-verification=1Rsc5e2…` (propriété de Maxime) ajouté à la racine via le MCP OVH (id 5452286519), zone rechargée, visible sur 8.8.8.8. **Propriété validée par Maxime le 28/11.** L'ancien code `google-site-verification=dfDHF5VmWRAJlFQWESxU3-tg6bREuxh3K6ozoVbScMU` n'était rattaché à aucun propriétaire (« jeton inutilisé », Maxime seul propriétaire) : **supprimé le 28/11 avec le go de Maxime** (id OVH 5230438146), zone rechargée, SPF et MX vérifiés intacts. Pour le remettre : TXT à la racine avec cette valeur. Prochaine étape : ajouter Élodie dans Search Console (compte Google de sa fiche d'établissement).
 
 ### Étape 2 — Envoyer le sitemap (1 min)
 

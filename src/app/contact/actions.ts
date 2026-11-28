@@ -1,6 +1,6 @@
 "use server";
 
-import { isEmailConfigured, sendEmail } from "@/lib/resend";
+import { isEmailConfigured, salonRecipients, sendEmail } from "@/lib/resend";
 import { site } from "@/lib/site";
 
 import { renderContactEmail } from "./email-template";
@@ -8,7 +8,7 @@ import { contactSubjects, type ContactState } from "./contact-schema";
 
 /*
  * Envoi du formulaire de contact par e-mail, via Resend (`src/lib/resend.ts` :
- * RESEND_API_KEY, CONTACT_FROM_EMAIL). CONTACT_TO_EMAIL : destinataire (par
+ * RESEND_API_KEY, CONTACT_FROM_EMAIL). CONTACT_TO_EMAIL : destinataires, séparés par des virgules (par
  * défaut l'e-mail d'Élodie).
  * Sans clé, le formulaire répond par une erreur qui propose l'e-mail direct.
  */
@@ -60,7 +60,7 @@ export async function sendContactMessage(
 
   const email = renderContactEmail({ ...values, subject }, new Date());
   const sent = await sendEmail({
-    to: [process.env.CONTACT_TO_EMAIL || site.email],
+    to: salonRecipients(site.email),
     replyTo: values.email,
     subject: email.subject,
     html: email.html,

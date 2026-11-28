@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sendEmail } from "@/lib/resend";
+import { salonRecipients, sendEmail } from "@/lib/resend";
 import { site } from "@/lib/site";
 
 import { renderBuyerEmail, renderSalonEmail } from "./emails";
@@ -76,7 +76,7 @@ export async function deliverGiftCard(
     ? await sendEmail({
         to: [order.buyerEmail],
         fromName: `Élodie · ${site.name}`,
-        replyTo: process.env.CONTACT_TO_EMAIL || site.email,
+        replyTo: salonRecipients(site.email)[0],
         ...buyerEmail,
         attachments,
         idempotencyKey: `carte-cadeau-${order.sessionId}-acheteur`,
@@ -85,7 +85,7 @@ export async function deliverGiftCard(
 
   const salonEmail = renderSalonEmail(order);
   await sendEmail({
-    to: [process.env.CONTACT_TO_EMAIL || site.email],
+    to: salonRecipients(site.email),
     replyTo: order.buyerEmail || undefined,
     ...salonEmail,
     subject: options.test ? `[Test] ${salonEmail.subject}` : salonEmail.subject,
