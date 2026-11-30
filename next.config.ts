@@ -55,6 +55,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/index", destination: "/", permanent: true },
       { source: "/index.php", destination: "/", permanent: true },
+      { source: "/index.html", destination: "/", permanent: true },
       // Ancienne liste des massages → page des soins et tarifs. Les fiches
       // `/massage-details?id=N` sont redirigées par `src/proxy.ts` (URL propre,
       // sans le paramètre `id`).
