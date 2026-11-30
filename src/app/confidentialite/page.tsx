@@ -80,7 +80,10 @@ const sections: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>Vercel</strong> : hébergement du site ;
+            <strong>Vercel</strong> : hébergement du site, et protection du
+            formulaire de contact contre les envois automatisés (BotID : un
+            contrôle technique du navigateur au moment de l&apos;envoi, sans
+            cookie publicitaire ni suivi) ;
           </li>
           <li>
             <strong>Resend</strong> : acheminement des messages du formulaire et

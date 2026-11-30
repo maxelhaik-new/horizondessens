@@ -1,10 +1,13 @@
 "use server";
 
+import { checkBotId } from "botid/server";
+
 import { isEmailConfigured, salonRecipients, sendEmail } from "@/lib/resend";
 import { site } from "@/lib/site";
 
 import { renderContactEmail } from "./email-template";
 import { contactSubjects, type ContactState } from "./contact-schema";
+import { botSignal, hasLink, logDiscarded } from "./spam";
 
 /*
  * Envoi du formulaire de contact par e-mail, via Resend (`src/lib/resend.ts` :
@@ -25,9 +28,6 @@ export async function sendContactMessage(
   _prev: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  // Pot de miel : champ invisible, rempli seulement par les robots.
-  if (field(formData, "website")) return { status: "success" };
-
   const values = {
     name: field(formData, "name"),
     email: field(formData, "email"),
@@ -35,6 +35,19 @@ export async function sendContactMessage(
     subject: field(formData, "subject"),
     message: field(formData, "message"),
   };
+
+  // Robots : écartés en silence (faux succès), voir ./spam.ts.
+  const signal =
+    botSignal({
+      honeypot: field(formData, "website"),
+      elapsed: field(formData, "elapsed"),
+      name: values.name,
+      message: values.message,
+    }) ?? ((await checkBotId()).isBot ? "robot" : null);
+  if (signal) {
+    logDiscarded(signal, values.email);
+    return { status: "success" };
+  }
 
   const errors: NonNullable<ContactState["errors"]> = {};
   if (!values.name) errors.name = "Indiquez votre nom.";
@@ -46,6 +59,9 @@ export async function sendContactMessage(
     errors.message = "Votre message est un peu court.";
   else if (values.message.length > LIMITS.message)
     errors.message = `${LIMITS.message} caractères au maximum.`;
+  else if (hasLink(values.message))
+    errors.message =
+      "Les liens ne passent pas par ce formulaire : retirez-les, ou écrivez-moi directement par e-mail.";
   const subject = (contactSubjects as readonly string[]).includes(
     values.subject,
   )

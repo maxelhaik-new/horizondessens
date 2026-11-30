@@ -68,6 +68,21 @@ const nextConfig: NextConfig = {
       { source: "/about-us", destination: "/le-salon", permanent: true },
       { source: "/contact-us", destination: "/contact", permanent: true },
       { source: "/rdv", destination: "/reserver", permanent: true },
+      // Mêmes pages avec l'extension .php (encore connues de Google).
+      ...(
+        [
+          ["/massage", "/reserver"],
+          ["/carte_cadeau", "/carte-cadeau"],
+          ["/fidelite", "/kobido"],
+          ["/about-us", "/le-salon"],
+          ["/contact-us", "/contact"],
+          ["/rdv", "/reserver"],
+        ] as const
+      ).map(([source, destination]) => ({
+        source: `${source}.php`,
+        destination,
+        permanent: true,
+      })),
     ];
   },
 };

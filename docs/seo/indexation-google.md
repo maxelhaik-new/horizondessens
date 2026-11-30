@@ -67,3 +67,14 @@ Sensoa a aussi un résultat de **page** (« Rituel Kobido 1h - 100 ») : il vien
 
 - Dans 1 semaine : Search Console → **Pages** (indexées / non indexées) et **Performances** (requêtes « horizon des sens », « kobido tours »).
 - Vérifier le résultat avec une recherche `site:horizondessens.fr`.
+
+## Point du 30/11/2026 (rapport « Pages » de Search Console)
+
+| Motif | Pages | Lecture |
+|---|---|---|
+| Explorée, actuellement non indexée | 9 | Les nouvelles pages, explorées le 28/11. Normal juste après une refonte : Google les ajoute en quelques jours à quelques semaines. Rien à corriger ; ne pas redemander l'indexation en boucle. |
+| Page avec redirection | 5 | Anciennes URL qui redirigent vers les nouvelles : c'est voulu. |
+| Page en double sans URL canonique sélectionnée par l'utilisateur | 5 | Probablement d'anciennes URL (`.php`, `?id=N`) vues avant la bascule. Les `.php` redirigent depuis le 30/11 ; le compteur baissera aux prochains passages. |
+| Introuvable (404) | 1 | Une ancienne URL. À regarder dans l'exemple donné par Search Console si elle persiste. |
+
+**Données structurées « Fiches de marchand » et « Extraits de produits »** (carte cadeau) : `image`, `description`, `availability`, `shippingDetails` et `hasMerchantReturnPolicy` ajoutés le 30/11. Il restera les avertissements `aggregateRating` / `review` (non critiques) tant qu'il n'y a pas de vrais avis sur le site. Après le déploiement : dans chaque rapport, cliquer sur **Valider la correction**.

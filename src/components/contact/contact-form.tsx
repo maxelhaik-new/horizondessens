@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import { sendContactMessage } from "@/app/contact/actions";
 import {
@@ -25,6 +25,12 @@ export function ContactForm() {
     sendContactMessage,
     initialState,
   );
+  // Temps passé sur le formulaire (anti-robots, voir app/contact/spam.ts) :
+  // mesuré dans le navigateur, sans dépendre de l'horloge du serveur.
+  const startedAt = useRef<number | null>(null);
+  useEffect(() => {
+    startedAt.current = performance.now();
+  }, []);
   const v = state.values ?? {};
   const e = state.errors ?? {};
 
@@ -47,7 +53,18 @@ export function ContactForm() {
   }
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-5">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        const input = event.currentTarget.elements.namedItem("elapsed");
+        if (input instanceof HTMLInputElement && startedAt.current !== null)
+          input.value = String(
+            Math.round(performance.now() - startedAt.current),
+          );
+      }}
+      noValidate
+      className="flex flex-col gap-5"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Nom" htmlFor="contact-name" error={e.name}>
           <input
@@ -142,13 +159,18 @@ export function ContactForm() {
         />
       </Field>
 
-      {/* Pot de miel anti-robots : invisible pour les humains. */}
-      <div aria-hidden className="hidden">
+      {/* Pot de miel anti-robots : hors de l'écran (pas display:none, que
+          les robots savent ignorer), invisible pour les humains. */}
+      <div
+        aria-hidden
+        className="absolute -left-[9999px] size-px overflow-hidden"
+      >
         <label>
           Site web
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      <input type="hidden" name="elapsed" defaultValue="" />
 
       {state.unavailable ? (
         <p

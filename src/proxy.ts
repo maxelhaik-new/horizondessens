@@ -23,7 +23,10 @@ const legacyServices: Record<string, string> = {
  * (cookie Draft Mode) : les visiteurs ne passent jamais par ici.
  */
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/massage-details") {
+  if (
+    request.nextUrl.pathname === "/massage-details" ||
+    request.nextUrl.pathname === "/massage-details.php"
+  ) {
     const id = request.nextUrl.searchParams.get("id") ?? "";
     const target = new URL(legacyServices[id] ?? "/reserver", request.url);
     return NextResponse.redirect(target, 308);
@@ -50,6 +53,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/massage-details",
+    "/massage-details.php",
     "/admin/:path*",
     {
       source:
