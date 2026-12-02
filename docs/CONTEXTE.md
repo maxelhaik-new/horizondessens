@@ -487,7 +487,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [x] **Test de bout en bout en local** par Maxime (24/11/2026) + test de non-régression `npm run test:cms`. Reste : une publication sur le site en ligne.
 - [x] **SMTP Resend dans Supabase Auth** (24/11/2026) : `smtp.resend.com:465`, clé Resend dédiée « Supabase SMTP (auth CMS) » (envoi seul, limitée au domaine), expéditeur « Horizon des Sens <contact@horizondessens.fr> », 30 e-mails/h. Modèles **invitation** et **mot de passe oublié** en français (`supabase/templates/`). « Mot de passe oublié » testé : délivré.
 - [x] **Réappliquer les modèles d'e-mails Supabase** (fait le 26/11/2026) (`supabase/templates/`, refaits à la charte le 26/11/2026 : logo, polices, couleurs) par l'API de gestion (docs/cms.md §« E-mails »), **avant** d'inviter Élodie.
-- [ ] Inviter Élodie (possible dès maintenant ; le lien pointera vers la Site URL tant qu'elle est en localhost : attendre la mise en ligne ou passer `redirect_to` vers `horizondessens.vercel.app`).
+- [x] **Élodie invitée le 01/12/2026** (`e.nguyen@horizondessens.fr`, lien vers `https://horizondessens.fr/admin/bienvenue`) et ajoutée à `cms_editors`. Reste : qu'elle choisisse son mot de passe (lien valable 1 h ; sinon « Mot de passe oublié ? » sur `/admin`).
 - [x] Supabase Auth **Site URL** → `https://horizondessens.fr` (à la bascule, 26/11/2026).
 - [x] Ligne de test `home.hero.lead` (« TEST CMS… ») retirée (24/11/2026).
 - [ ] Désactiver les inscriptions publiques dans Supabase Auth (Authentication → Sign In / Providers → « Allow new users to sign up » : off). Sans effet sur la sécurité du CMS (seuls les comptes de `cms_editors` éditent), mais plus propre.

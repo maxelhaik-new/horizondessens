@@ -33,7 +33,7 @@ const H = (W * L.height) / L.width;
 /** Pixels de la carte → points du PDF. */
 const k = W / L.width;
 
-const hex = (value: string) =>
+export const hex = (value: string) =>
   rgb(
     parseInt(value.slice(1, 3), 16) / 255,
     parseInt(value.slice(3, 5), 16) / 255,
@@ -112,7 +112,7 @@ function wrap(
 }
 
 /** Texte espacé (surtitres en capitales). */
-function drawTracked(
+export function drawTracked(
   page: PDFPage,
   text: string,
   opts: {
@@ -132,12 +132,12 @@ function drawTracked(
   }
 }
 
-function roundedRect(w: number, h: number, r: number) {
+export function roundedRect(w: number, h: number, r: number) {
   return `M ${r} 0 H ${w - r} Q ${w} 0 ${w} ${r} V ${h - r} Q ${w} ${h} ${w - r} ${h} H ${r} Q 0 ${h} 0 ${h - r} V ${r} Q 0 0 ${r} 0 Z`;
 }
 
 /** Largeur d'un texte espacé. */
-function trackedWidth(
+export function trackedWidth(
   text: string,
   font: PDFFont,
   size: number,
