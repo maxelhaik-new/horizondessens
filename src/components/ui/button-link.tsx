@@ -57,6 +57,8 @@ type ButtonLinkProps = {
   onClick?: () => void;
   /** Lien de téléchargement (fichier servi par une route) : `<a download>`. */
   download?: boolean;
+  /** Types de transition de la navigation (`<Link transitionTypes>`). */
+  transitionTypes?: string[];
 };
 
 function isExternal(href: string) {
@@ -72,6 +74,7 @@ export function ButtonLink({
   className,
   onClick,
   download,
+  transitionTypes,
 }: ButtonLinkProps) {
   const classes = cn(buttonClass({ variant, size }), className);
   const content = <RemixContent>{children}</RemixContent>;
@@ -81,7 +84,12 @@ export function ButtonLink({
       {content}
     </a>
   ) : (
-    <Link href={href} className={classes} onClick={onClick}>
+    <Link
+      href={href}
+      className={classes}
+      onClick={onClick}
+      transitionTypes={transitionTypes}
+    >
       {content}
     </Link>
   );

@@ -82,7 +82,7 @@ export function Header() {
       <header
         data-chrome-skip
         className={cn(
-          "fixed inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] transition-transform duration-500 ease-soft motion-reduce:transition-none md:pt-4",
+          "fixed inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] transition-transform duration-500 ease-soft [view-transition-name:site-header] motion-reduce:transition-none md:pt-4",
           hidden && !open && "max-lg:-translate-y-[calc(100%+0.5rem)]",
         )}
       >

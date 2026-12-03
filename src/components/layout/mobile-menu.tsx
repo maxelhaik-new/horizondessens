@@ -58,6 +58,13 @@ const OPEN_LAYER = 0.625;
 const OPEN_BEND_AT = 0.35 / OPEN_LAYER;
 const CONTENT_AT = OPEN_LAYER * 2;
 
+/**
+ * Navigations lancées depuis le menu : le voile sert de transition, la page
+ * ne joue pas son fondu (`template.tsx`), sinon elle passerait au-dessus du
+ * voile pendant la transition puis réapparaîtrait en dessous.
+ */
+const MENU_TRANSITION = ["menu"];
+
 /** Couleur du voile sombre (`--color-night`), pour l'interface du navigateur. */
 const NIGHT = "#1a110f";
 
@@ -240,7 +247,7 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
     <div
       ref={scope}
       id={id}
-      className="fixed inset-0 z-40 hidden lg:hidden"
+      className="fixed inset-0 z-40 hidden [view-transition-name:mobile-menu] lg:hidden"
       aria-hidden={!open}
       inert={!open}
     >
@@ -305,11 +312,13 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
                     <Link
                       href={item.href}
                       onClick={onNavigate}
+                      transitionTypes={MENU_TRANSITION}
                       data-item
                       style={{ transform: "translateY(110%)" }}
                       className={cn(itemText, "inline-block pr-5")}
                     >
-                      {item.label}
+                      {/* Libellé court sur mobile (une ligne). */}
+                      {item.href === routes.kobido ? "Kobido" : item.label}
                     </Link>
                   )}
                 </li>
@@ -343,6 +352,7 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
                   <Link
                     href={soin.href}
                     onClick={onNavigate}
+                    transitionTypes={MENU_TRANSITION}
                     style={{
                       transitionDelay:
                         panel === "soins" ? `${120 + i * 60}ms` : "0ms",
@@ -363,6 +373,7 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
             <Link
               href={routes.reserver}
               onClick={onNavigate}
+              transitionTypes={MENU_TRANSITION}
               className="mt-[clamp(10px,2vh,24px)] inline-flex min-h-11 items-center gap-2 text-base text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline"
             >
               Tous les soins et tarifs
@@ -390,6 +401,7 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
             href={routes.reserver}
             variant="light"
             onClick={onNavigate}
+            transitionTypes={MENU_TRANSITION}
           >
             Choisir un soin
           </ButtonLink>

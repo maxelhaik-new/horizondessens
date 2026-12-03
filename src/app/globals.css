@@ -614,6 +614,25 @@ html.lenis body {
 ::view-transition-new(.page-in) {
   animation: page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
 }
+/* Fond (root) : pas de fondu enchaîné entre une image figée de l'ancienne
+   page et la nouvelle (le voile du menu apparaissait en double). En-tête et
+   menu mobile ont leur propre calque, au-dessus de la page qui s'anime, et
+   restent vivants : on masque leur image figée (03/12/2026). */
+@layer base {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-new(site-header),
+  ::view-transition-new(mobile-menu),
+  ::view-transition-group(site-header),
+  ::view-transition-group(mobile-menu) {
+    animation: none;
+  }
+  ::view-transition-old(site-header),
+  ::view-transition-old(mobile-menu) {
+    display: none;
+  }
+}
+
 @keyframes page-out {
   to {
     opacity: 0;

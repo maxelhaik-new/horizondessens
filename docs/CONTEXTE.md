@@ -318,7 +318,15 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - **Cartes cadeaux** : vendues au **prix normal** pendant une promo (proposition de Claude, Maxime ne savait pas : à confirmer).
 - **Prix dans les textes** : retirés ; le prix de l'abonnement est **calculé** (prix normal du Kobido 1h − 10 €) et affiché à côté du texte.
 - **Bandeau remplacé par une annonce en popup** (Maxime, 02/12) : sur la page choisie uniquement, non bloquante, ouverte au défilement, une fois par visite. Éditeur sur fond clair, libellés « Visible ».
-- ⚠️ À trancher avant de déployer : l'annonce publiée annonce « CARTE CADEAU à -20% », mais le site ne sait pas faire de remise sur les cartes cadeaux.
+- ✅ Annonce « CARTE CADEAU à -20% » **éteinte** par Maxime avant le déploiement du 03/12 : le site ne sait pas faire de remise sur les cartes cadeaux, une annonce ne doit pas en promettre. Jambes légères publiée à 130 €, sans promo.
+
+### Mobile et navigation (02-03/12/2026, décisions de Maxime)
+- Pages mobiles raccourcies et moins linéaires (≈ 3 à 4 écrans par page, accueil ≈ 7) ; règles de taille et de mise en page : CLAUDE.md « Conventions ».
+- **Pas de barre d'action flottante** (« Choisir un soin » / « Réserver ce soin ») sur mobile : les appels sont dans les pages.
+- Onglet d'essais typographiques « Aa » visible **en mode édition seulement**.
+- Menu mobile : « Kobido » au lieu de « Découvrir le Kobido » (desktop inchangé). Barre de Safari **fondue** dans le voile sombre (la réduire par le code est impossible) ; pas de fondu de page en naviguant depuis le menu, le voile fait la transition.
+- `/reserver` sur mobile : même ligne de soin que l'accueil, sans bouton « Réserver ».
+- Tests mobiles sur iPhone 18 Pro uniquement.
 
 ### Réservation intégrée (25/11/2026)
 - **Pas de paiement en ligne à la réservation** (règlement sur place). Si les absences posent problème : rappel SMS, puis empreinte bancaire pour les nouveaux clients.
