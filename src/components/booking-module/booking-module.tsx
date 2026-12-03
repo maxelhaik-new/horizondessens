@@ -35,9 +35,18 @@ const fmt = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...options });
 const weekday = fmt({ weekday: "short" });
 const dayNum = fmt({ day: "numeric" });
-const month = fmt({ month: "short" });
+const monthName = fmt({ month: "long" });
 const longDate = fmt({ weekday: "long", day: "numeric", month: "long" });
 const monthYear = fmt({ month: "long", year: "numeric" });
+
+/** « décembre 2026 », ou « décembre – janvier 2027 » si la période change de mois. */
+function periodLabel(start: string) {
+  const end = addDays(start, 13);
+  if (start.slice(0, 7) === end.slice(0, 7))
+    return monthYear.format(asUtc(start));
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  return `${(sameYear ? monthName : monthYear).format(asUtc(start))} – ${monthYear.format(asUtc(end))}`;
+}
 
 function formatTime(time: string) {
   return time.replace(":", "h");
@@ -296,9 +305,7 @@ export function BookingModule({
         >
           <div className="flex items-center justify-between gap-4">
             <p className="text-h4 font-serif tracking-[-0.02em] italic first-letter:uppercase max-md:text-xl">
-              {periodStart
-                ? monthYear.format(asUtc(periodStart))
-                : "Choisissez un jour"}
+              {periodStart ? periodLabel(periodStart) : "Choisissez un jour"}
             </p>
             <div className="flex gap-2">
               <button
@@ -312,7 +319,7 @@ export function BookingModule({
                   setHistory((h) => h.slice(0, -1));
                   setFrom(previous === "" ? undefined : previous);
                 }}
-                className="grid size-10 cursor-pointer place-items-center rounded-full border border-line transition-colors hover:bg-white disabled:cursor-default disabled:opacity-30"
+                className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors hover:bg-white disabled:cursor-default disabled:opacity-30"
               >
                 <ChevronRightIcon className="size-4 rotate-180" />
               </button>
@@ -327,7 +334,7 @@ export function BookingModule({
                   setHistory((h) => [...h, from ?? ""]);
                   setFrom(addDays(availability.from, 14));
                 }}
-                className="grid size-10 cursor-pointer place-items-center rounded-full border border-line transition-colors hover:bg-white disabled:cursor-default disabled:opacity-30"
+                className="grid size-11 cursor-pointer place-items-center rounded-full border border-line transition-colors hover:bg-white disabled:cursor-default disabled:opacity-30"
               >
                 <ChevronRightIcon className="size-4" />
               </button>
@@ -374,7 +381,7 @@ export function BookingModule({
                       </span>
                       <span
                         aria-hidden
-                        className="text-[0.7rem] tracking-wide uppercase"
+                        className="text-xs tracking-wide uppercase"
                       >
                         {weekday.format(asUtc(d.date)).replace(".", "")}
                       </span>
@@ -383,9 +390,6 @@ export function BookingModule({
                         className="font-serif text-xl leading-tight italic"
                       >
                         {dayNum.format(asUtc(d.date))}
-                      </span>
-                      <span aria-hidden className="text-[0.65rem] opacity-70">
-                        {month.format(asUtc(d.date)).replace(".", "")}
                       </span>
                     </button>
                   );

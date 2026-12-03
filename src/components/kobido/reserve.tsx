@@ -1,3 +1,4 @@
+import { contactRequestHref } from "@/app/contact/contact-schema";
 import {
   BookingSection,
   bookingReassurance,
@@ -63,9 +64,12 @@ export async function KobidoReserve() {
             </span>{" "}
             <SubscriptionPrice className="font-medium whitespace-nowrap text-ink" />
           </p>
-          <TextLink href={routes.carteCadeau} className="shrink-0">
-            Offrir un Kobido
-          </TextLink>
+          <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-1">
+            <TextLink href={contactRequestHref("abonnement")}>
+              Demander l&apos;abonnement
+            </TextLink>
+            <TextLink href={routes.carteCadeau}>Offrir un Kobido</TextLink>
+          </div>
         </Reveal>
       }
     />

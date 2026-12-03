@@ -17,7 +17,7 @@ export const contentDefaults: ContentValues = {
   },
   "home.hero.title": "Kobido et massages bien-être, au bord de la Loire",
   "home.hero.lead":
-    "Un soin du visage japonais ou un massage sur mesure, dans un salon calme de Saint-Cyr-sur-Loire, près de Tours.",
+    "Le Kobido, massage facial japonais, et le Massage des 5 Continents, rare autour de Tours. Dans un salon calme de Saint-Cyr-sur-Loire.",
 
   // --- Philosophie ---
   "home.philo.eyebrow": "Philosophie",
@@ -36,7 +36,7 @@ export const contentDefaults: ContentValues = {
 
   // --- Soins ---
   "home.soins.eyebrow": "Les soins",
-  "home.soins.title": "Quatre soins, une même attention",
+  "home.soins.title": "Visage ou corps, une même attention",
   "home.soins.surmesure":
     "Vous hésitez ? Le Rituel Horizon s'adapte entièrement à vos zones de tension, en 1h15.",
 

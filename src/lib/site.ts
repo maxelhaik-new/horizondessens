@@ -22,15 +22,17 @@ export const site = {
   booking: {
     simplybookUrl: "https://horizondessens.simplybook.it",
   },
-  /** Horaires d'ouverture (réponse d'Élodie, 23/11/2026). */
+  /**
+   * Horaires des rendez-vous, alignés sur l'agenda SimplyBook (03/12/2026) :
+   * premiers soins à 9h, derniers à 17h, du lundi au samedi. Un soin d'1h15
+   * commencé à 17h finit à 18h15, d'où la fermeture du JSON-LD. À garder en
+   * accord avec les créneaux proposés par le module de réservation.
+   */
   hours: {
     days: "Du lundi au samedi",
-    slots: ["9h30 – 11h", "13h30 – 17h"],
+    slots: ["Rendez-vous de 9h à 17h"],
     /** Format schema.org (JSON-LD). */
-    schema: [
-      { opens: "09:30", closes: "11:00" },
-      { opens: "13:30", closes: "17:00" },
-    ],
+    schema: [{ opens: "09:00", closes: "18:15" }],
     schemaDays: [
       "Monday",
       "Tuesday",

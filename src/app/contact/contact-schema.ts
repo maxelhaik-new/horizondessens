@@ -16,3 +16,11 @@ export type ContactState = {
   /** Valeurs saisies, renvoyées pour ne rien perdre en cas d'erreur. */
   values?: Partial<Record<Fields, string>>;
 };
+
+/** Demandes préremplies par un lien (voir `ContactForm`). */
+export type ContactRequest = "abonnement";
+
+/** Lien vers le formulaire de contact avec une demande préremplie. */
+export function contactRequestHref(demande: ContactRequest) {
+  return `/contact?demande=${demande}#ecrire`;
+}

@@ -99,7 +99,7 @@ function ChapterText({ item, index }: { item: Chapter; index: number }) {
       </h3>
       <p
         {...item.edit?.text}
-        className="max-w-md text-body text-pretty text-white/75 max-md:text-[0.875rem] max-md:leading-[1.55] lg:text-lead"
+        className="max-w-md text-body text-pretty text-white/75 max-md:text-[0.9375rem] max-md:leading-[1.6] lg:text-lead"
       >
         {item.text}
       </p>

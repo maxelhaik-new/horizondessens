@@ -33,7 +33,7 @@ export async function ServiceFaq({ slug }: { slug: ServicePageSlug }) {
           >
             <p
               {...c.edit("faq.intro")}
-              className="max-w-sm text-lead text-pretty text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.55]"
+              className="max-w-sm text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]"
             >
               {c["faq.intro"]}
             </p>
@@ -61,7 +61,7 @@ export async function ServiceFaq({ slug }: { slug: ServicePageSlug }) {
                 </summary>
                 <p
                   {...c.edit("faq.items", i, "answer")}
-                  className="max-w-2xl pb-5 text-body text-pretty whitespace-pre-line text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.6] md:pb-8"
+                  className="max-w-2xl pb-5 text-body text-pretty whitespace-pre-line text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6] md:pb-8"
                 >
                   {answer}
                 </p>

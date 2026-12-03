@@ -50,7 +50,7 @@ export async function FiveContinentsPrologue() {
               <Reveal key={i} className="max-md:col-span-2">
                 <p
                   {...c.edit("prologue.text", i + 1, "para")}
-                  className="text-lead text-pretty text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.6]"
+                  className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]"
                 >
                   {paragraph}
                 </p>

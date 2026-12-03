@@ -45,6 +45,18 @@
       ],
       "port": 3012,
       "autoPort": false
+    },
+    {
+      "name": "start-3020",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-p",
+        "3020"
+      ],
+      "port": 3020,
+      "autoPort": false
     }
   ]
 }

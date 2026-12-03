@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { sendContactMessage } from "@/app/contact/actions";
 import {
   contactSubjects,
+  type ContactRequest,
   type ContactState,
 } from "@/app/contact/contact-schema";
 import { buttonClass } from "@/components/ui/button-link";
@@ -15,6 +16,22 @@ import { routes } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
 const initialState: ContactState = { status: "idle" };
+
+/**
+ * Demandes préremplies depuis un lien (`/contact?demande=abonnement#ecrire`) :
+ * sujet coché et début de message. Lu dans le navigateur, la page reste
+ * statique.
+ */
+const prefills: Record<
+  ContactRequest,
+  { subject: (typeof contactSubjects)[number]; message: string }
+> = {
+  abonnement: {
+    subject: "Kobido",
+    message:
+      "Bonjour Élodie, je souhaite souscrire à l'abonnement Kobido (6 séances par an).",
+  },
+};
 
 const fieldClass =
   "w-full rounded-2xl border border-transparent bg-paper px-5 py-4 text-body text-ink transition-[border-color,background-color] duration-300 max-md:text-base placeholder:text-ink-subtle hover:border-line focus:border-accent-600 focus:bg-white focus:outline-none aria-invalid:border-accent-700";
@@ -30,6 +47,24 @@ export function ContactForm() {
   const startedAt = useRef<number | null>(null);
   useEffect(() => {
     startedAt.current = performance.now();
+  }, []);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const demande = new URLSearchParams(window.location.search).get("demande");
+    const prefill =
+      demande && demande in prefills
+        ? prefills[demande as ContactRequest]
+        : undefined;
+    const form = formRef.current;
+    if (!prefill || !form) return;
+    const radio = form.querySelector<HTMLInputElement>(
+      `input[name="subject"][value="${prefill.subject}"]`,
+    );
+    if (radio) radio.checked = true;
+    const message = form.elements.namedItem("message");
+    if (message instanceof HTMLTextAreaElement && !message.value) {
+      message.value = prefill.message;
+    }
   }, []);
   const v = state.values ?? {};
   const e = state.errors ?? {};
@@ -54,6 +89,7 @@ export function ContactForm() {
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       onSubmit={(event) => {
         const input = event.currentTarget.elements.namedItem("elapsed");

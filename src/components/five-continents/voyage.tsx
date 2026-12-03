@@ -27,7 +27,7 @@ export async function FiveContinentsVoyage() {
       <Reveal>
         <p
           {...c.edit("voyage.intro")}
-          className="max-w-md text-lead text-pretty text-white/75 max-md:text-[0.875rem] max-md:leading-[1.55]"
+          className="max-w-md text-lead text-pretty text-white/75 max-md:text-[0.9375rem] max-md:leading-[1.6]"
         >
           {c["voyage.intro"]}
         </p>

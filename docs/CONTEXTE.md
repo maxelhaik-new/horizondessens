@@ -261,7 +261,7 @@ Voir [options-techniques.md §A](options-techniques.md). |
 | Massage sur mesure | **« Rituel Horizon »** validé : **1h15, 120 €**. |
 | Anciennes prestations | **Ignorées pour l'instant.** Seule la carte 2026 est présentée. |
 | Abonnement | Il concerne le **Kobido** : **90 € la séance** au lieu de 100 €, 6 séances par an. Le mode de souscription n'est pas précisé. |
-| Horaires | **Du lundi au samedi, 9h30–11h et 13h30–17h.** |
+| Horaires | ~~Du lundi au samedi, 9h30–11h et 13h30–17h.~~ **03/12/2026 (Maxime) : alignés sur l'agenda SimplyBook, « Du lundi au samedi, rendez-vous de 9h à 17h ».** Fiche Google à mettre à jour. |
 | Accès, stationnement | À préciser. |
 | Double présence sur Sensoa | Pas encore tranchée. |
 | Badge M5C (règles d'usage) | Inconnu. |
@@ -477,7 +477,7 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - [x] Variables `SIMPLYBOOK_API_HOST`, `SIMPLYBOOK_COMPANY`, `SIMPLYBOOK_API_KEY` sur Vercel (Production, Preview, Development) (25/11/2026), actives au prochain déploiement.
 - [ ] Tester une réservation de bout en bout sur une prestation **2026**, puis l'annuler.
 - [ ] ⚠️ **Temps de pause** des prestations 2026 : 0 min à la création → 15 à 20 min dans l'interface SimplyBook.
-- [ ] ⚠️ **Agenda** : aucun créneau après le 27/11 ; heures fixes (9h, 11h, 15h, 16h, 17h) à aligner sur les horaires du site (9h30–11h / 13h30–17h) ; adresse SimplyBook encore à Saint-Pierre-des-Corps.
+- [ ] ⚠️ **Agenda** : ~~heures à aligner~~ le site affiche désormais les horaires de l'agenda (rendez-vous de 9h à 17h, 03/12) ; fiche Google encore à 9h30–11h / 13h30–17h ; adresse SimplyBook encore à Saint-Pierre-des-Corps.
 - [ ] Vérifier les e-mails SimplyBook (confirmation, rappel, annulation) : actifs, en français, pour le client et pour Élodie.
 - [ ] Masquer les prestations legacy (et catégorie « Soins 2026 ») une fois les 2026 prêtes, pour la page SimplyBook et la fiche Google.
 - [ ] Pas de paiement à la réservation (décision du 25/11) ; à revoir si les absences posent problème (rappel SMS, puis empreinte bancaire).

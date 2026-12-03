@@ -1,3 +1,4 @@
+import { contactRequestHref } from "@/app/contact/contact-schema";
 import { Reveal } from "@/components/motion/reveal";
 import { RevealImage } from "@/components/motion/reveal-image";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -48,10 +49,10 @@ export async function Offers() {
                 </p>
                 <SubscriptionPrice className="-mt-1 text-[0.9375rem] font-medium text-accent-800 md:-mt-4 md:text-sm" />
                 <ButtonLink
-                  href={`${routes.contact}#ecrire`}
+                  href={contactRequestHref("abonnement")}
                   className="btn-sm-mobile"
                 >
-                  Poser une question
+                  Demander l&apos;abonnement
                 </ButtonLink>
               </div>
             </Reveal>

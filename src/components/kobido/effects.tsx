@@ -41,7 +41,7 @@ export async function KobidoEffects() {
         />
         <ul
           aria-label={c["kobido.effets.title"]}
-          className="mt-6 grid grid-cols-2 gap-2 md:mt-16 md:grid-cols-6 md:gap-4"
+          className="mt-6 grid grid-cols-1 gap-2 md:mt-16 md:grid-cols-6 md:gap-4"
         >
           {items.map((item, i) => (
             <Reveal
@@ -53,10 +53,10 @@ export async function KobidoEffects() {
                 styles[i % styles.length],
               )}
             >
-              <div className="flex h-full flex-col justify-between gap-4 md:gap-10 md:py-7">
+              <div className="flex h-full justify-between gap-4 max-md:items-baseline max-md:justify-start md:flex-col md:gap-10 md:py-7">
                 <span
                   className={cn(
-                    "font-serif text-2xl leading-none italic md:text-6xl",
+                    "shrink-0 font-serif text-2xl leading-none italic max-md:w-7 md:text-6xl",
                     i === 0 ? "text-accent-300" : "text-accent-700",
                   )}
                   aria-hidden
@@ -73,7 +73,7 @@ export async function KobidoEffects() {
                   <p
                     {...c.edit("kobido.effets.items", i, "text")}
                     className={cn(
-                      "max-w-md text-body text-pretty max-md:text-[0.8125rem] max-md:leading-[1.5]",
+                      "max-w-md text-body text-pretty max-md:text-[0.9375rem] max-md:leading-[1.55]",
                       i === 0 ? "text-white/75" : "text-ink-soft",
                     )}
                   >

@@ -72,7 +72,7 @@ export async function KobidoOrigin() {
                   <Reveal key={i}>
                     <p
                       {...c.edit("kobido.origine.text", i + 1, "para")}
-                      className="text-lead text-pretty text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.6]"
+                      className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]"
                     >
                       {paragraph}
                     </p>

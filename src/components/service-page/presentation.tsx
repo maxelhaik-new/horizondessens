@@ -79,7 +79,7 @@ export async function ServicePresentation({
                     </h3>
                     <p
                       {...c.edit("soin.items", i, "text")}
-                      className="max-w-xl text-body text-pretty text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.55]"
+                      className="max-w-xl text-body text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]"
                     >
                       {item.text}
                     </p>
