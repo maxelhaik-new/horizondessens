@@ -14,6 +14,8 @@ type SplitWordsProps = {
   delay?: number;
   /** Marquage CMS (mode édition). */
   edit?: EditAttrs;
+  /** Classes de l'enveloppe (placement dans une grille, par ex.). */
+  wrapperClassName?: string;
 };
 
 /**
@@ -28,6 +30,7 @@ export function SplitWords({
   immediate = false,
   delay = 0,
   edit,
+  wrapperClassName,
 }: SplitWordsProps) {
   // Typographie française : la ponctuation haute (: ; ! ? ») reste collée au
   // mot précédent, « au mot suivant, via une espace insécable.
@@ -65,6 +68,11 @@ export function SplitWords({
     </Tag>
   );
 
-  if (immediate) return <div data-inview="true">{content}</div>;
-  return <InView>{content}</InView>;
+  if (immediate)
+    return (
+      <div data-inview="true" className={wrapperClassName}>
+        {content}
+      </div>
+    );
+  return <InView className={wrapperClassName}>{content}</InView>;
 }

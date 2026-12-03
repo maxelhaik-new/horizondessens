@@ -3,6 +3,7 @@ import "server-only";
 import { markEditable, noEdit, type EditFn } from "./edit";
 import type { ContentKey, ContentValues } from "./registry";
 import { loadCmsState, resolveValue } from "./store";
+import { frenchSpacing } from "./typography";
 
 /**
  * Point d'accès UNIQUE au contenu éditable. Les composants n'importent jamais
@@ -15,8 +16,9 @@ import { loadCmsState, resolveValue } from "./store";
 export async function getContent<K extends ContentKey>(
   key: K,
 ): Promise<ContentValues[K]> {
-  const { values } = await loadCmsState();
-  return resolveValue(values, key);
+  const { values, editing } = await loadCmsState();
+  const value = resolveValue(values, key);
+  return editing ? value : frenchSpacing(value);
 }
 
 /**
@@ -30,7 +32,10 @@ export async function getContents<const K extends readonly ContentKey[]>(
   { [I in K[number]]: ContentValues[I] } & { edit: EditFn<K[number]> }
 > {
   const { values, editing } = await loadCmsState();
-  const entries = keys.map((key) => [key, resolveValue(values, key)] as const);
+  const entries = keys.map((key) => {
+    const value = resolveValue(values, key);
+    return [key, editing ? value : frenchSpacing(value)] as const;
+  });
   return {
     ...(Object.fromEntries(entries) as { [I in K[number]]: ContentValues[I] }),
     edit: editing ? markEditable : noEdit,

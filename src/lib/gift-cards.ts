@@ -7,7 +7,8 @@ import { getServices } from "@/services/get-services";
  * carte **par durée de séance**, valable pour le soin de son choix parmi
  * ceux qui existent dans cette durée (1h : Kobido ; 1h15 : toute la carte).
  *
- * Prix = tarif le plus bas des soins de cette durée, lu dans les prestations.
+ * Prix = tarif NORMAL le plus bas des soins visibles de cette durée (les
+ * promos ne s'appliquent pas aux cartes cadeaux : une carte vaut une séance).
  * Pour un soin plus cher (Massage des 5 Continents), la différence se règle
  * au salon (CGV, « Cartes cadeaux »).
  */
@@ -28,14 +29,15 @@ export async function getGiftCards(): Promise<GiftCard[]> {
 
   for (const service of services) {
     for (const v of service.variants) {
-      if (v.priceEuros === null) continue;
+      const price = v.regularPriceEuros;
+      if (price === null) continue;
       const entry = byDuration.get(v.durationMinutes);
       if (entry) {
-        entry.price = Math.min(entry.price, v.priceEuros);
+        entry.price = Math.min(entry.price, price);
         entry.soins.push(service.name);
       } else {
         byDuration.set(v.durationMinutes, {
-          price: v.priceEuros,
+          price,
           soins: [service.name],
         });
       }

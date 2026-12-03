@@ -7,7 +7,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { featuredSoins, routes } from "@/lib/navigation";
-import { soinsNav } from "@/services/pages";
+
+import { useSiteNav } from "./site-nav";
 
 /**
  * Entrée « Soins » de l'en-tête (desktop) : bouton qui ouvre la liste des
@@ -16,6 +17,7 @@ import { soinsNav } from "@/services/pages";
  * extérieur, à la sortie du pointeur et au changement de page.
  */
 export function SoinsMenu({ solid }: { solid: boolean }) {
+  const { soins: soinsNav } = useSiteNav();
   const [open, setOpen] = useState(false);
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const pathname = usePathname();

@@ -6,7 +6,8 @@ import { FacebookIcon, InstagramIcon, PhoneIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { getContents } from "@/content/get-content";
 import { featuredSoins, legalNav, mainNav, routes } from "@/lib/navigation";
-import { soinsNav } from "@/services/pages";
+import { getServices } from "@/services/get-services";
+import { hiddenServicePaths, soinsNavOf } from "@/services/pages";
 import { site } from "@/lib/site";
 
 /**
@@ -14,7 +15,12 @@ import { site } from "@/lib/site";
  * l'appel final. Textes en ink / ink-soft : contraste AA sur ce fond.
  */
 export async function Footer() {
-  const c = await getContents(["home.final.access"] as const);
+  const [c, services] = await Promise.all([
+    getContents(["home.final.access"] as const),
+    getServices(),
+  ]);
+  const soinsNav = soinsNavOf(services);
+  const hidden = hiddenServicePaths(services);
   const { address } = site;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${address.street}, ${address.postalCode} ${address.city}`,
@@ -54,7 +60,8 @@ export async function Footer() {
               .filter(
                 (item) =>
                   item.href !== routes.reserver &&
-                  !featuredSoins.includes(item.href),
+                  !featuredSoins.includes(item.href) &&
+                  !hidden.includes(item.href),
               )
               .map((item) => (
                 <Link key={item.href} href={item.href} className={link}>

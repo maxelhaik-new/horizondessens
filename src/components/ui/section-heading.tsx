@@ -16,6 +16,10 @@ type SectionHeadingProps = {
   /** Action sous l'intro (bouton), comme Serelin. */
   action?: ReactNode;
   className?: string;
+  /** Classes de la pastille, du titre et de l'intro (ex. tailles mobiles). */
+  eyebrowClassName?: string;
+  titleClassName?: string;
+  introClassName?: string;
   /** Marquage CMS de chaque texte (mode édition). */
   edit?: { eyebrow?: EditAttrs; title?: EditAttrs; intro?: EditAttrs };
 };
@@ -29,6 +33,9 @@ export function SectionHeading({
   tone = "light",
   action,
   className,
+  eyebrowClassName,
+  titleClassName,
+  introClassName,
   edit,
 }: SectionHeadingProps) {
   return (
@@ -45,6 +52,7 @@ export function SectionHeading({
         <Reveal>
           <Eyebrow
             tone={tone === "dark" ? "dark" : "light"}
+            className={eyebrowClassName}
             edit={edit?.eyebrow}
           >
             {eyebrow}
@@ -57,6 +65,7 @@ export function SectionHeading({
         className={cn(
           "text-h2 text-balance",
           tone === "dark" ? "text-white" : "text-ink",
+          titleClassName,
         )}
       />
       {intro ? (
@@ -66,6 +75,7 @@ export function SectionHeading({
             className={cn(
               "max-w-xl text-lead text-pretty",
               tone === "dark" ? "text-white/75" : "text-ink-soft",
+              introClassName,
             )}
           >
             {intro}

@@ -1,13 +1,14 @@
 import { Reveal } from "@/components/motion/reveal";
 import { RevealImage } from "@/components/motion/reveal-image";
-import { Rail } from "@/components/ui/rail";
+import { eyebrowAsLabel } from "@/components/ui/eyebrow";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getContents } from "@/content/get-content";
 import { cn } from "@/lib/cn";
 
 /**
  * Ressentis : grille « bento » asymétrique (une carte sombre, une avec image).
- * Mobile : rail horizontal aimanté.
+ * Mobile (passe du 02/12/2026) : grille 2 × 2 compacte, tout est visible
+ * sans glisser (les textes sont courts).
  */
 export async function KobidoEffects() {
   const c = await getContents([
@@ -25,19 +26,22 @@ export async function KobidoEffects() {
   ];
 
   return (
-    <section className="bg-paper section-y">
+    <section className="bg-paper section-y max-md:pt-10">
       <div className="container-site">
         <SectionHeading
           eyebrow={c["kobido.effets.eyebrow"]}
           title={c["kobido.effets.title"]}
+          className="max-md:items-start max-md:gap-2 max-md:text-left"
+          eyebrowClassName={eyebrowAsLabel}
+          titleClassName="max-md:text-[1.75rem] max-md:leading-[1.15]"
           edit={{
             eyebrow: c.edit("kobido.effets.eyebrow"),
             title: c.edit("kobido.effets.title"),
           }}
         />
-        <Rail
-          label={c["kobido.effets.title"]}
-          className="mt-10 md:mt-16 md:grid md:grid-cols-6 md:gap-4"
+        <ul
+          aria-label={c["kobido.effets.title"]}
+          className="mt-6 grid grid-cols-2 gap-2 md:mt-16 md:grid-cols-6 md:gap-4"
         >
           {items.map((item, i) => (
             <Reveal
@@ -45,31 +49,31 @@ export async function KobidoEffects() {
               as="li"
               delay={i * 0.06}
               className={cn(
-                "flex flex-col justify-between gap-10 rounded-card p-7 md:p-10",
+                "flex flex-col justify-between gap-4 rounded-[1.25rem] p-4 md:gap-10 md:rounded-card md:p-10",
                 styles[i % styles.length],
               )}
             >
-              <div className="flex h-full flex-col justify-between gap-8 md:gap-10 md:py-7">
+              <div className="flex h-full flex-col justify-between gap-4 md:gap-10 md:py-7">
                 <span
                   className={cn(
-                    "font-serif text-4xl leading-none italic md:text-6xl",
+                    "font-serif text-2xl leading-none italic md:text-6xl",
                     i === 0 ? "text-accent-300" : "text-accent-700",
                   )}
                   aria-hidden
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5 md:gap-3">
                   <h3
                     {...c.edit("kobido.effets.items", i, "title")}
-                    className="text-h4 font-serif tracking-[-0.02em] italic"
+                    className="text-h4 font-serif tracking-[-0.02em] text-balance italic max-md:text-[1.0625rem] max-md:leading-snug"
                   >
                     {item.title}
                   </h3>
                   <p
                     {...c.edit("kobido.effets.items", i, "text")}
                     className={cn(
-                      "max-w-md text-body text-pretty",
+                      "max-w-md text-body text-pretty max-md:text-[0.8125rem] max-md:leading-[1.5]",
                       i === 0 ? "text-white/75" : "text-ink-soft",
                     )}
                   >
@@ -88,7 +92,7 @@ export async function KobidoEffects() {
               ) : null}
             </Reveal>
           ))}
-        </Rail>
+        </ul>
       </div>
     </section>
   );

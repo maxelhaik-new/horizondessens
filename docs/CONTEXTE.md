@@ -310,6 +310,16 @@ Décision de Maxime : les pages affichent les hypothèses **sans mention « à c
 - **Abonnement** : uniquement Kobido (réponse d'Élodie). Retiré des 4 autres pages de soin.
 - Boutons « Réserver un soin » qui menaient à « Soins et tarifs » renommés **« Choisir un soin »** ; fil d'Ariane visible retiré de Contact et des pages légales (JSON-LD conservé) ; bouton « Découvrir Élodie » retiré de la Philosophie (doublon de « Mon parcours »).
 
+### Admin des soins (02/12/2026, décisions de Maxime)
+- Édition des **prix, durées, promos, visibilité des soins et bandeau** dans `/reserver` en mode édition (pas de page admin à part), avec brouillon et « Publier » comme les textes.
+- **Durée** : modification **bloquée** tant que la prestation SimplyBook n'a pas la même durée.
+- **Soin masqué** : sa page **redirige** (307) vers `/reserver`.
+- **Promo** : allumée et éteinte **à la main** (une grosse promo de Noël prévue), sans dates.
+- **Cartes cadeaux** : vendues au **prix normal** pendant une promo (proposition de Claude, Maxime ne savait pas : à confirmer).
+- **Prix dans les textes** : retirés ; le prix de l'abonnement est **calculé** (prix normal du Kobido 1h − 10 €) et affiché à côté du texte.
+- **Bandeau remplacé par une annonce en popup** (Maxime, 02/12) : sur la page choisie uniquement, non bloquante, ouverte au défilement, une fois par visite. Éditeur sur fond clair, libellés « Visible ».
+- ⚠️ À trancher avant de déployer : l'annonce publiée annonce « CARTE CADEAU à -20% », mais le site ne sait pas faire de remise sur les cartes cadeaux.
+
 ### Réservation intégrée (25/11/2026)
 - **Pas de paiement en ligne à la réservation** (règlement sur place). Si les absences posent problème : rappel SMS, puis empreinte bancaire pour les nouveaux clients.
 - **Massage des 5 Continents : 135 €** la séance de 1h15 (décision de Maxime, 25/11), au lieu de 120 €.

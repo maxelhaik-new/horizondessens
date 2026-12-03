@@ -1,22 +1,19 @@
 import "server-only";
 
-import { localServices } from "./local-services";
+import { getCatalog } from "./catalog";
 import type { Service, ServiceSlug } from "./types";
 
 /**
- * Point d'accès UNIQUE aux prestations.
- *
- * v1 : données locales (`local-services.ts`).
- * Plus tard : API SimplyBook (`getEventList`, appelée côté serveur, clé jamais
- * exposée au navigateur, résultat mis en cache), avec repli sur les données
- * locales. Seul ce fichier changera, pas les composants.
+ * Raccourcis vers le catalogue (`src/services/catalog/`) : soins VISIBLES,
+ * réduits à leurs formules visibles, prix promo appliqués.
  */
 export async function getServices(): Promise<Service[]> {
-  return localServices;
+  return (await getCatalog()).services;
 }
 
+/** Soin visible, sinon `undefined` (soin masqué depuis /reserver). */
 export async function getService(
   slug: ServiceSlug,
 ): Promise<Service | undefined> {
-  return (await getServices()).find((service) => service.slug === slug);
+  return (await getCatalog()).find(slug);
 }

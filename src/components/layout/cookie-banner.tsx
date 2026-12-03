@@ -28,6 +28,7 @@ export function CookieBanner() {
         <motion.div
           role="region"
           aria-label="Cookies"
+          data-cms-hide
           initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}

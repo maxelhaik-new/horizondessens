@@ -1,16 +1,17 @@
-import type { Service } from "./types";
+import type { LocalService } from "./types";
 
 /**
  * Prestations, d'après la carte 2026. L'ordre est celui d'affichage.
  *
- * Source de vérité des noms, durées et prix : ce fichier (SimplyBook n'a pas
- * de prix, le module de paiement n'y est pas activé).
+ * Noms et structure : ce fichier. Durées, prix, promos et visibilité : valeurs
+ * PAR DÉFAUT, modifiables depuis /reserver en mode édition (catalogue,
+ * `src/services/catalog/`). SimplyBook n'a pas de prix.
  *
  * `simplybookId` : ID de la prestation SimplyBook **« 2026 »** de chaque
  * durée (créées à part : les prestations legacy restent intactes et ne sont
  * jamais liées). Lister les IDs : `npm run simplybook:services`.
  */
-export const localServices: Service[] = [
+export const localServices: LocalService[] = [
   {
     slug: "kobido",
     name: "Kobido",

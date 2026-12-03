@@ -10,16 +10,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { ButtonLink } from "@/components/ui/button-link";
 import { ChevronRightIcon } from "@/components/ui/icons";
+import { setChromeColor } from "@/lib/chrome-color";
 import { cn } from "@/lib/cn";
-import { mainNav, routes } from "@/lib/navigation";
+import { routes } from "@/lib/navigation";
 import { site } from "@/lib/site";
-import { soinsNav } from "@/services/pages";
 
-/** Sous-menu « Soins » : toutes les pages de soin, libellés courts. */
-const soins = soinsNav.map((s) => ({
-  ...s,
-  label: s.label.replace(/^Massage des /, ""),
-}));
+import { useSiteNav } from "./site-nav";
 
 /**
  * Taille commune à toutes les entrées des deux panneaux (25/11/2026) : la
@@ -62,9 +58,18 @@ const OPEN_LAYER = 0.625;
 const OPEN_BEND_AT = 0.35 / OPEN_LAYER;
 const CONTENT_AT = OPEN_LAYER * 2;
 
+/** Couleur du voile sombre (`--color-night`), pour l'interface du navigateur. */
+const NIGHT = "#1a110f";
+
 type Props = { id: string; open: boolean; onNavigate: () => void };
 
 export function MobileMenu({ id, open, onNavigate }: Props) {
+  const { soins: soinsNav, mainNav } = useSiteNav();
+  // Sous-menu « Soins » : pages de soin visibles, libellés courts.
+  const soins = soinsNav.map((s) => ({
+    ...s,
+    label: s.label.replace(/^Massage des /, ""),
+  }));
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const reduceMotion = useReducedMotion();
   const running = useRef<AnimationPlaybackControls[]>([]);
@@ -151,11 +156,24 @@ export function MobileMenu({ id, open, onNavigate }: Props) {
             },
           ),
         ];
+        // Plein écran : une fois le voile sombre en place, la barre d'état et
+        // la barre d'outils du navigateur prennent sa couleur (Safari 26
+        // teinte avec le fond d'un élément fixé au bord, voir chrome-color).
+        running.current[2]?.finished.then(() => {
+          if (!scope.current || scope.current.classList.contains("hidden"))
+            return;
+          if (scope.current.getAttribute("aria-hidden") === "true") return;
+          scope.current.classList.add("bg-night");
+          setChromeColor(NIGHT);
+        });
       });
       return;
     }
 
-    // Fermeture
+    // Fermeture : la page réapparaît par le haut, l'interface du navigateur
+    // reprend tout de suite sa couleur.
+    scope.current?.classList.remove("bg-night");
+    setChromeColor(null);
     const l1 = q("[data-layer='1']");
     const l2 = q("[data-layer='2']");
     const items = q("[data-item]");

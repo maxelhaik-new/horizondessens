@@ -1,7 +1,8 @@
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd, ids } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { getService } from "@/services/get-services";
+import { serviceForPage } from "@/services/catalog";
+import { HiddenServiceNotice } from "./hidden-notice";
 import { servicePages, type TemplateServicePageSlug } from "@/services/pages";
 
 import { ServiceFaq } from "./faq";
@@ -22,7 +23,7 @@ import { ServiceReserve } from "./reserve";
  */
 export async function ServicePage({ slug }: { slug: TemplateServicePageSlug }) {
   const page = servicePages[slug];
-  const service = await getService(slug);
+  const { service, hidden } = await serviceForPage(slug);
 
   const jsonLd = [
     {
@@ -47,6 +48,7 @@ export async function ServicePage({ slug }: { slug: TemplateServicePageSlug }) {
 
   return (
     <>
+      {hidden ? <HiddenServiceNotice /> : null}
       <ServiceHero slug={slug} />
       <ServicePresentation slug={slug} />
       <ServiceReserve slug={slug} />

@@ -7,8 +7,8 @@ import { routes } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { getGiftCards } from "@/lib/gift-cards";
-import { formatDuration, formatVariant } from "@/services/format";
-import { getServices } from "@/services/get-services";
+import { describeVariant, formatDuration } from "@/services/format";
+import { getCatalog, SUBSCRIPTION_DISCOUNT_EUROS } from "@/services/catalog";
 
 export const metadata: Metadata = pageMetadata({
   title: "Conditions générales de vente",
@@ -20,11 +20,12 @@ export const metadata: Metadata = pageMetadata({
 const { address, legal } = site;
 
 export default async function CgvPage() {
-  const [services, giftCards] = await Promise.all([
-    getServices(),
+  const [catalog, giftCards] = await Promise.all([
+    getCatalog(),
     getGiftCards(),
   ]);
-  const kobido = services.find((s) => s.slug === "kobido");
+  const services = catalog.services;
+  const subscription = catalog.subscription();
 
   const sections: LegalSection[] = [
     {
@@ -77,7 +78,7 @@ export default async function CgvPage() {
             {services.map((s) => (
               <li key={s.slug}>
                 <strong>{s.name}</strong> :{" "}
-                {s.variants.map(formatVariant).join(" ou ")}
+                {s.variants.map(describeVariant).join(" ou ")}
               </li>
             ))}
           </ul>
@@ -146,13 +147,16 @@ export default async function CgvPage() {
       body: (
         <p>
           L&apos;abonnement Kobido comprend <strong>6 séances par an</strong> au
-          tarif de <strong>90 € la séance</strong>
-          {kobido?.variants[0]?.priceEuros
-            ? ` au lieu de ${kobido.variants[0].priceEuros} €`
-            : null}
-          . Ses modalités de souscription et de règlement sont précisées au
-          salon. Les séances de l&apos;abonnement sont soumises aux mêmes
-          conditions d&apos;annulation que les autres séances.
+          tarif de{" "}
+          <strong>
+            {subscription
+              ? `${subscription.perSessionEuros} € la séance`
+              : `${SUBSCRIPTION_DISCOUNT_EUROS} € de moins par séance`}
+          </strong>
+          {subscription ? ` au lieu de ${subscription.regularEuros} €` : null}.
+          Ses modalités de souscription et de règlement sont précisées au salon.
+          Les séances de l&apos;abonnement sont soumises aux mêmes conditions
+          d&apos;annulation que les autres séances.
         </p>
       ),
     },

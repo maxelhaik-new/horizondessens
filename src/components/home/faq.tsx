@@ -1,4 +1,5 @@
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { eyebrowAsLabel } from "@/components/ui/eyebrow";
 import { PlusIcon } from "@/components/ui/icons";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getContents } from "@/content/get-content";
@@ -36,6 +37,9 @@ export async function Faq() {
             eyebrow: c.edit("home.faq.eyebrow"),
             title: c.edit("home.faq.title"),
           }}
+          className="max-md:items-start max-md:gap-2 max-md:text-left"
+          eyebrowClassName={eyebrowAsLabel}
+          titleClassName="max-md:text-[2rem] max-md:leading-[1.15]"
         />
 
         {/*
@@ -49,17 +53,17 @@ export async function Faq() {
           className="peer sr-only"
           aria-label="Afficher toutes les questions"
         />
-        <RevealGroup className="mx-auto mt-10 flex max-w-3xl flex-col gap-3 md:mt-16 [&>*:nth-child(n+4)]:max-md:hidden peer-checked:[&>*:nth-child(n+4)]:max-md:block peer-checked:[&>*:nth-child(n+4)]:max-md:animate-settle">
+        <RevealGroup className="mx-auto mt-6 flex max-w-3xl flex-col gap-2 md:mt-16 md:gap-3 [&>*:nth-child(n+4)]:max-md:hidden peer-checked:[&>*:nth-child(n+4)]:max-md:block peer-checked:[&>*:nth-child(n+4)]:max-md:animate-settle">
           {items.map(({ question, answer }, i) => (
             <RevealItem key={i}>
               <details
                 name="faq"
-                className="group rounded-panel bg-paper-soft px-5 md:px-8"
+                className="group rounded-[1.25rem] bg-paper-soft px-4 md:rounded-panel md:px-8"
               >
-                <summary className="flex cursor-pointer items-center justify-between gap-6 py-5 text-left md:py-6">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 py-3 text-left md:gap-6 md:py-6">
                   <span
                     {...c.edit("home.faq.items", i, "question")}
-                    className="text-base font-medium tracking-[0.008em] md:text-lg"
+                    className="text-[0.9375rem] leading-snug font-medium tracking-[0.008em] md:text-lg"
                   >
                     {question}
                   </span>
@@ -69,7 +73,7 @@ export async function Faq() {
                 </summary>
                 <p
                   {...c.edit("home.faq.items", i, "answer")}
-                  className="max-w-2xl pb-7 text-body text-pretty whitespace-pre-line text-ink-soft"
+                  className="max-w-2xl pb-5 text-body text-pretty whitespace-pre-line text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.55] md:pb-7"
                 >
                   {answer}
                 </p>
@@ -80,7 +84,7 @@ export async function Faq() {
         {items.length > 3 ? (
           <label
             htmlFor="faq-plus"
-            className="mx-auto mt-6 flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-ink underline decoration-current/30 underline-offset-[6px] peer-checked:hidden peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent-800 md:hidden"
+            className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-ink underline decoration-current/30 underline-offset-[6px] peer-checked:hidden peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent-800 md:hidden"
           >
             Voir d&apos;autres questions ({items.length - 3})
           </label>

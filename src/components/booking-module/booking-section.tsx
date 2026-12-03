@@ -42,7 +42,7 @@ export async function BookingSection({
     <section
       id="reserver"
       className={cn(
-        "relative",
+        "group/booking relative",
         className ?? "scroll-mt-24 bg-mist pb-16 md:pb-24",
       )}
     >
@@ -56,7 +56,7 @@ export async function BookingSection({
           className="absolute top-0 scroll-mt-24"
         />
       ))}
-      <div className="container-site flex flex-col gap-10 md:gap-12">
+      <div className="container-site flex flex-col gap-7 md:gap-12">
         {heading ? (
           heading(online)
         ) : (

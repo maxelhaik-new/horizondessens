@@ -164,9 +164,147 @@ Vérifié : typecheck, lint, format, `content:check` et build OK, page statique.
 - **Champs de formulaire en 16 px sous `md`** (pas de zoom automatique d'iOS) ; `viewportFit: "cover"` et barre « Réserver » au-dessus de `safe-area-inset-bottom`.
 - Vérifié : typecheck, lint, build ; menu (ouverture, sous-menu, retour, fermeture, 320 px), rails, module (champs après choix d'un créneau, **sans envoi**). **Non testé** : vrai iPhone / Safari, vrai toucher sur les rails (Chromium émulé seulement).
 
+## Grande passe mobile, page Le salon (02/12/2026)
+- Demande de Maxime : pages mobiles trop longues, « empilées » et linéaires ; liberté de trier et raccourcir ; oser les petits textes quand ils ont du sens. On commence par `/le-salon`, puis les autres pages, une par une.
+- **Objectifs mobiles (390 × 844), à appliquer aux pages suivantes** :
+  - page hors pied de page ≤ 3,5 écrans ; aucune section de plus d'un écran ;
+  - premier écran : titre, photo et l'information utile (ici adresse et horaires) sans défiler ;
+  - textes courants 15 px, secondaires 13 px (adresse, horaires, légendes, chapitres), étiquettes 11 px en capitales espacées, jamais moins ; titres de section à 28–32 px au lieu de 40 ;
+  - rythme non linéaire : éléments à fond perdu à gauche puis à droite, chevauchements entre sections, pas deux compositions identiques d'affilée ; pas de bloc « titre centré + paragraphe + grille » répété ;
+  - un seul appel principal à l'écran (barre « Choisir un soin ») ; cibles tactiles ≥ 44 px ;
+  - un seul moment d'animation fort par page, mouvement réduit respecté ;
+  - desktop inchangé, sauf déplacement de contenu justifié.
+- **Résultat** : 5,85 → **3,14 écrans** hors pied de page (sections : 1,21 / 1,59 / 1,21 / 0,89 → 0,79 / 0,88 / 0,68 / 0,73).
+- **Hero** (`salon/hero.tsx`) : titre, accroche, puis colonne étroite d'infos pratiques en petit (adresse, itinéraire, horaires) à côté de la photo qui file jusqu'au bord droit. Bouton masqué sur mobile (`data-hero-cta` sur son conteneur : la barre flottante prend le relais). Lien d'itinéraire partagé : `salon/directions.ts`.
+- **Le lieu** (`salon/place.tsx`) : plus de rail ; **mosaïque de 6 images à toutes les tailles** (mobile : 6 colonnes, rangées de 4 rem, colonne de droite décalée), légendes en 11 px. Ouverture en cascade `.tile-in` (clip-path, CSS + `InView`, `globals.css`). Les 3 atouts (`salon.details.items`) **déplacés dans l'appel final** (desktop compris).
+- **Élodie** (`salon/story.tsx`) : panneau collé au bord gauche, arrondi à droite ; portrait qui déborde au-dessus du panneau, titre et citation à côté ; **introduction masquée sur mobile** (redite du premier chapitre) ; chapitres en rail de cartes compactes, dates en petites capitales. Les blocs passent en `display: contents` sous `md` pour se placer dans la grille. Nouvelle prop `wrapperClassName` de `SplitWords` (placer l'enveloppe dans une grille).
+- **Appel final** (`salon/visit.tsx`) : adresse et horaires masqués sur mobile (déjà dans le hero), atouts en petit sous un filet ; `data-hero-cta` sur ses boutons : la barre flottante sombre s'efface devant la carte sombre (même action). *(Règle `data-hero-cta` abandonnée le 03/12/2026 : barre flottante supprimée.)*
+- Vérifié : typecheck, lint, format, build statique, tests mobiles WebKit 32/32 sur `prod-local`, simulateur iPhone 18 Pro (iOS 27.2) de haut en bas, desktop 1440 (structure inchangée hors atouts déplacés). Non testé : vrai iPhone, mode édition du CMS sur mobile (introduction et pastille d'Élodie y sont masquées).
+- **Recontrôle du 02/12 (soir)**, après la session de travail sur la page : simulateur iPhone 18 Pro de haut en bas, 32/32 WebKit, 3,14 écrans, aucun débordement. Seul défaut : deux-points en début de ligne (« sur place / : venez… »). **Corrigé pour tout le site** : `frenchSpacing()` (`src/content/typography.ts`), appliqué par `getContent`/`getContents` **aux visiteurs seulement**, met une espace insécable avant `: ; ! ?` et après `«` (jamais dans `src`/`href`). Le mode édition et la base gardent les espaces saisies. Port 3010 parfois occupé par le serveur d'une autre session : config `start-3012` (`next start` sur le build existant) dans `.claude/launch.json`.
+- **Simulateur** : le serveur de dev bloque ses ressources (`/_next/hmr`…) pour l'origine `127.0.0.1` → animations et rails inertes dans Safari du simulateur. Tester sur `prod-local` (port 3010), comme le 01/12.
+
+## Grande passe mobile, pages de soin (02/12/2026)
+- Même méthode et mêmes objectifs que Le salon et l'accueil. Kobido et 5 Continents d'abord, puis le gabarit (Calme et harmonie, Jambes légères, Rituel Horizon). Desktop inchangé (vérifié en 1440), aucun débordement de 320 à 768 px.
+- **Résultats (390 × 844, hors pied de page)** :
+  - Kobido 6,66 → **4,62** écrans (hero 0,88 · origine 0,64 · gestes 0,66 · ressentis 0,73 · réserver 1,02 · FAQ 0,68) ;
+  - 5 Continents 5,86 → **3,83** ;
+  - Calme et harmonie 5,04 → **3,53** ;
+  - Jambes légères **3,44** ;
+  - Rituel Horizon **3,26**.
+  - La section de réservation du Kobido (2 durées + cure) et « Le soin » de Calme et harmonie font tout juste un écran.
+- **Partagé** :
+  - `FullHero` : 88 svh sur mobile (le haut de la section suivante dépasse), accroche 15 px, tarifs plus petits, badge M5C 13 px ;
+  - réservation (`service-page/reserve.tsx`, `kobido/reserve.tsx`) : titre 28 px, réassurance 13 px, « Ce que comprend la séance » 14 px, pied (cure ou carte cadeau) 13 px ;
+  - FAQ (`service-page/faq.tsx`, `kobido/faq.tsx`) : titre 28 px, questions 18 px, pastille 32 px, réponses 14 px.
+- **Module de réservation (mobile)** :
+  - **la carte « Vos coordonnées » n'apparaît qu'après le choix d'une heure** (avant, elle disait seulement « choisissez d'abord un jour ») ;
+  - légende « Durée » masquée visuellement (les pastilles « 1h · 100 € » se suffisent) ;
+  - jours en 64 px de haut ; heures sur 4 colonnes ; cartes à 1,5 rem de rayon.
+- **Kobido** :
+  - origine : chapeau, puis l'image étroite collée au bord gauche à côté de la suite du texte en 14 px ; citation masquée sous `md` (redite) ;
+  - gestes : cartes à 72 % de large, images en 3:2 ;
+  - ressentis : **grille 2 × 2** au lieu du rail (tout est visible), textes 13 px ;
+  - blancs entre origine, gestes et ressentis réduits.
+- **5 Continents** :
+  - prologue : titre 28 px, image étroite collée au bord droit à côté du chapeau, suite en 14 px ;
+  - voyage : cartes à 76 %, images en 4:3, « Chapitre 01 » en petite étiquette en capitales.
+- **Gabarit** (`service-page/presentation.tsx`) : « Le soin » avec l'image étroite au bord droit, titre et chapeau à côté (`display: contents`), temps du soin en liste serrée (numéro 20 px, titre 17 px, texte 14 px).
+- Vérifié :
+  - typecheck, lint, format, build ;
+  - 17/17 tests mobiles iPhone 18 Pro sur le build ;
+  - simulateur iPhone 18 Pro : Kobido de haut en bas, choix d'un créneau (coordonnées affichées, **rien envoyé**), 5 Continents (prologue, voyage), Calme et harmonie (« Le soin »).
+- Non testé : vrai iPhone ; mode édition du CMS sur mobile (la citation de l'origine Kobido y est masquée).
+- **Disque** : caches régénérables supprimés le 02/12 (mises à jour en attente d'Antigravity, Figma et Notion, cache Adobe, caches HTTP de Chrome, cache npm, `test-results/`) : 3,7 → 9,8 Go libres. Pas touché : navigateurs Playwright, simulateurs (iPhone Air 2,6 Go et iPhone Duo 1,8 Go, inutilisés ici), mise à jour en attente de l'app Claude.
+
+## Grande passe mobile, pages restantes (03/12/2026)
+- Même méthode et mêmes objectifs que les passes du 02/12 (textes 15 / 13 / 11 px, titres de section 28 px, images étroites à fond perdu, rythme resserré, desktop inchangé). Mesures en 390 × 844, hors pied de page :
+  - Carte cadeau 3,94 → **3,00** écrans (hero 0,81 · cartes 1,01 · comment ça marche 1,18) ;
+  - Soins et tarifs 3,30 → **1,89** ;
+  - Contact 2,39 → **2,03** (le formulaire fait l'essentiel) ;
+  - Mentions 4,20 → 3,57 ; CGV 7,42 → 6,41 ; Confidentialité 4,75 → 4,06 (textes juridiques, lus en 15 px) ;
+  - 404 et retours de paiement : un écran.
+  - Aucun débordement à 320 et 390 px.
+- **Barre flottante « Choisir un soin » / « Réserver ce soin » supprimée partout** (décision de Maxime, 03/12) : plus de barre fixe en bas de l'écran sur mobile. Les attributs `data-hero-cta` et la logique qui la masquait sont retirés ; la règle « tout bloc qui porte "Choisir un soin" reçoit `data-hero-cta` » n'existe plus. Les appels à réserver sont dans les pages (boutons des heros, module de réservation, appels finaux). Le popup d'annonce se pose désormais en bas de l'écran sur mobile. Sur Le salon, le bouton du hero reste masqué sur mobile (l'appel final le porte).
+- **Onglet « Aa » (essais typographiques) visible seulement en mode édition** (décision de Maxime, 03/12) : `hidden` + `data-cms-only`, réaffiché par `html[data-cms-mode] [data-cms-only]` (`src/cms/editor-styles.ts`). Les essais déjà choisis restent appliqués.
+- **Ligne de soin compacte partagée** : `src/components/services/compact-row.tsx` (`VariantPriceList`, `CompactRowLink` : chevron + lien superposé, `md:hidden`). Utilisée par l'accueil et par `/reserver` : sur mobile, `/reserver` montre la même ligne que l'accueil (vignette 4:5, nom 22 px, sous-titre 13 px, tarifs, chevron), **sans bouton « Réserver »** (demande de Maxime) ; desktop inchangé (vérifié en 1440 : colonnes, surtitre en capitales, boutons par durée).
+- **Carte cadeau** : bouton « Choisir une carte » (→ `#formules`) dans le hero ; visuel à fond perdu à droite ; cartes resserrées ; « Comment ça marche » avec l'image étroite à gauche du titre. **Soins et tarifs** : étapes et téléphone en petit, « Bon à savoir » en grille 2 × 2. **Contact** : coordonnées en grille 2 × 2 (étiquettes en capitales), formulaire resserré. **Pages légales** : `.legal-prose` à 15 px sous `md`, titres de section 20 px, sommaire en étiquette.
+- Vérifié : typecheck, lint, format, build ; simulateur iPhone 18 Pro (carte cadeau, Soins et tarifs, Contact) ; desktop 1440 de `/reserver`. **Non relancés** : tests Playwright (navigateur WebKit absent). Non testé : vrai iPhone ; l'onglet « Aa » en mode édition (règle CSS seulement).
+
+## Sections mobiles moins compactes (03/12/2026, `/impeccable layout`)
+- Retour de Maxime : certaines sections étaient devenues trop compactes, avec des textes trop petits, une hiérarchie peu logique et trop d'éléments. **Règle ajustée** : sur mobile, le texte d'une section porteuse est à **15 px** (13 px réservé aux mentions vraiment secondaires) ; titres de carte à 22–26 px ; on retire le superflu plutôt que de rapetisser.
+- **Philosophie** (accueil) : médaillons et étiquette « Philosophie » masqués sous `sm` / `md` (`sr-only`), citation seule à 30 px. **Séance** : un court filet la sépare de la citation, rail aéré, titres 22 px, textes 15 px.
+- **Offres** (accueil) : deux cartes de même construction ; la carte cadeau a sa photo en bandeau 16:9 au-dessus ; titres 26 px, textes et prix 15 px.
+- **Réservation des pages de soin et du Kobido** : étiquette « Ce que comprend la séance » en `sr-only` sur mobile (le texte suit le titre, 15 px) ; phrase de réassurance masquée sur mobile, et **masquée partout quand le repli téléphone s'affiche** (`group/booking` sur la section, `data-booking-fallback` sur `BookingFallback` : avant, « les créneaux affichés… » précédait « la réservation en ligne n'est pas disponible ») ; repli resserré (titre 22 px, texte 15 px) ; pied « À offrir » / « En cure » en 15 px.
+- **Appel final du salon** : titre, texte, atouts, puis les boutons **en dernier** (`contents` + `order-last` sous `md`) ; textes 15 px.
+- **Carte cadeau, « Comment ça marche »** : image masquée sur mobile (le hero montre déjà la carte), étapes à titre 22 px et texte 15 px, « Bon à savoir » en 15 px.
+- Vérifié en 390 px (prod-local) et en 1440 px (structure desktop inchangée, réassurance masquée par le repli). **Simulateur iPhone 18 Pro (03/12, soir)** : les cinq sections OK (philosophie et séance, offres, réservation du 5 Continents avec créneaux réels, appel final du salon, « Comment ça marche »). Non testé : vrai iPhone.
+- ⚠️ Simulateur : un glissement rapide qui part du bas de l'écran ouvre la vue des onglets de Safari ; partir de y ≤ 650 pt.
+
+## Plein écran sur iPhone : teinte de la barre d'état et de la barre d'outils (03/12/2026)
+- Demande de Maxime : expérience toujours immersive (le menu mobile laissait des bandes claires en haut et en bas dans Safari).
+- **Cause** : Safari 26 ignore `theme-color` et teinte la barre d'état et la barre d'outils avec le fond d'un élément **fixé au bord** (≥ 90 % de large, > 10 px de haut, point à 4 px du haut / 3 px du bas, sans `backdrop-filter`), sinon avec le fond de `<body>`/`<html>`. Il **garde en mémoire** l'élément lu : pour changer de couleur, il faut le remplacer.
+- **Solution** : `ChromeTint` (`src/components/layout/chrome-tint.tsx`, monté dans `layout.tsx`, `< lg`) : deux bandes fixes presque hors écran (5 px visibles en haut, 4 px en bas) qui prennent le fond opaque de ce qui se trouve sous chaque bord (`elementsFromPoint` + premier ancêtre opaque **d'au moins 80 % de la largeur** : un bouton sombre sous le bord ne noircit plus la barre, corrigé le 03/12), recalculé au défilement, au redimensionnement et à chaque page ; nouvelle `key` à chaque couleur (Safari relit). Les éléments `data-chrome-skip` (en-tête du site, les bandes) sont ignorés. `setChromeColor(couleur | null)` (`src/lib/chrome-color.ts`) impose une couleur : le menu mobile la passe en `night` une fois le voile sombre en place, puis la relâche à la fermeture.
+- `themeColor` retiré du `viewport` (`layout.tsx`) : ignoré par Safari 26, il figeait la teinte claire sur les versions précédentes. Le manifeste garde `theme_color`.
+- Vérifié dans le simulateur iPhone 18 Pro (build local) : hero sombre du Kobido → barre d'état sombre ; sections claires → claire ; menu ouvert → plein écran sombre, haut et bas. **Non relancés** : tests Playwright WebKit (navigateur Playwright absent du disque, `npx playwright install webkit` à refaire). Non testé : vrai iPhone, iPad et Safari macOS (bandes masquées dès `lg`).
+
+## Grande passe mobile, accueil (02/12/2026)
+- Même méthode et mêmes objectifs que Le salon (section précédente). Objectif propre à l'accueil (12 sections) : **≤ 7 écrans** hors pied de page, aucune section au-delà d'un écran.
+- **Résultat** : 10,30 → **7,07 écrans** (hero 0,88 · soins 0,97 · Kobido 0,77 · philosophie 0,34 · séance 0,45 · 5 Continents 0,70 · salon 0,78 · bandeau 0,10 · Élodie 0,57 · offres 0,63 · FAQ 0,56 · appel final 0,31).
+- **Hero** : 88 svh sur mobile (le haut des soins dépasse).
+- **Soins** (`home/services.tsx`) : plus de rail ; **liste compacte** (vignette 4:5, nom, sous-titre, prix en petit, chevron), toute la ligne mène à la page du soin (lien superposé `md:hidden`) ; texte court et boutons masqués sur mobile ; Rituel Horizon en 5ᵉ ligne en pointillés.
+- **Kobido** et **Élodie** : photo étroite collée au bord droit, titre à côté ; **5 Continents** : en miroir, collée au bord gauche de la carte sombre ; badge M5C compact. Blocs de texte en `display: contents` sous `md` (comme Le salon). ⚠️ Une image de grille qui doit déborder (`-mr-5`) ne doit pas avoir `w-full` sur mobile.
+- **Philosophie** : deux médaillons en haut seulement (ceux du bas sortaient de la section avec la parallaxe), citation à 28 px. **Séance** : rail vertical resserré, collé sous la citation.
+- **Salon** : en-tête à gauche, galerie plus basse (portrait 50vw et paysage 62vw en alternance).
+- **Offres** : plus de rail (la carte cadeau ne se cache plus derrière un glissement) ; abonnement compact puis carte cadeau en ligne (photo à gauche) ; « Offrir une carte » sur mobile.
+- **FAQ** : en-tête à gauche, questions resserrées. **Appel final** : logo masqué sur mobile, `data-hero-cta` sur les boutons.
+- **Partagé** : `eyebrowAsLabel` (`ui/eyebrow.tsx`) transforme la pastille en petite étiquette en capitales sous `md` ; `SectionHeading` accepte `eyebrowClassName`, `titleClassName`, `introClassName` ; bouton `btn-sm-mobile` (44 px sous `md` seulement, `globals.css`). « Réserver un Kobido » / « Réserver ce massage » → « Réserver » sur mobile.
+- **Tests mobiles sur iPhone 18 Pro uniquement** (décision de Maxime) : `playwright.config.ts` a un seul projet `iphone-18-pro` (profil iPhone 17 Pro de Playwright, même écran 402 × 874, user agent iOS 27). iPhone 15 et SE retirés. Test du rail déplacé sur le parcours de `/le-salon` (aimantation vérifiée par les règles CSS : WebKit de Playwright ne ré-aimante pas après un défilement programmé) ; nouveau test « les soins tiennent dans un écran ». **17/17**.
+- Vérifié : typecheck, lint, format, build statique, simulateur iPhone 18 Pro de haut en bas (3 défauts trouvés et corrigés : médaillons coupés, portrait d'Élodie, débordement de la carte cadeau), desktop 1440 (structure inchangée). Non testé : vrai iPhone, mode édition du CMS sur mobile (textes courts des soins et logo de l'appel final y sont masqués).
+- ⚠️ Disque presque plein (4,4 Go libres) : un build a échoué en `ENOSPC`. Le simulateur (7 Go) et `~/Library/Caches` (7 Go) sont les plus gros.
+
 ## Carte cadeau imprimable et admin des soins (02/12/2026)
 - **Carte cadeau à remplir** (vendue au salon par Élodie) : `npx tsx --conditions=react-server scripts/gift-card-blank.mts` → `assets/carte-cadeau-imprimable/carte-cadeau-a-remplir.pdf` (+ aperçus PNG). Recto sans aucun champ : visuel de la carte en ligne, accroche générique « un moment rien que pour vous » rapprochée du titre, filet doré, pied en capitales espacées (« Kobido · Massages bien-être », ville, site). Verso papier avec panneau clair (plus de panneau nuit), « Offert à » en premier champ. Champs : `offert_a`, `prestation`, `de_la_part_de`, `petit_mot_1..3`, `numero`, `emise_le`, `valable_jusqu_au` — champs de formulaire PDF transparents posés sur des lignes (à taper avant d'imprimer, en Helvetica, ou à écrire à la main). `drawTracked`, `hex`, `roundedRect`, `trackedWidth` exportés de `src/lib/gift-card/pdf.ts`.
-- **Admin des soins** (prix, durées, promo + bandeau, visibilité) : **conception seulement**, [docs/cms-soins-conception.md](docs/cms-soins-conception.md), questions ouvertes en §8. Rien de codé.
+- **Admin des soins** : voir la section suivante.
+
+## Admin des soins : prix, durées, promo, visibilité, bandeau (02/12/2026)
+- **Où** : `/reserver` en **mode édition** (pas de page à part). Conception et écarts : [docs/cms-soins-conception.md](docs/cms-soins-conception.md) ; guide : `docs/cms.md` « Soins et tarifs » ; décisions : CONTEXTE.md §13 « Admin des soins ».
+- **Stockage** : valeurs du CMS sous des clés réservées `catalog.service.<slug>` `{visible}`, `catalog.variant.<simplybookId>` `{durationMinutes, priceEuros, visible, promoPriceEuros, promoActive}` et `catalog.banner` = **annonce en popup** `{active, title, text, href}` (nom de clé historique ; l'ancienne forme `{active, text, href}` est lue avec `text` comme titre). Brouillons, « Publier », historique et RLS : ceux du CMS, sans migration. Revenir à la valeur publiée supprime le brouillon.
+- **Code** :
+  - `src/services/catalog/model.ts` : modèle pur (`buildCatalog`, classe `Catalog` : `services` visibles, `find`/`findAny`, `banner`, `priceRange()`, `subscription()`, parseurs et validations) ;
+  - `src/services/catalog/index.ts` : `getCatalog()` (par requête, brouillons en mode édition) et `serviceForPage()` (soin masqué → `redirect("/reserver")` pour les visiteurs, `HiddenServiceNotice` en mode édition).
+  - `getServices()` / `getService()` = raccourcis vers les soins **visibles**, prix promo appliqués.
+  - `ServiceVariant` porte `priceEuros` (affiché), `regularPriceEuros`, `onPromo`, `promoPriceEuros`, `visible` ; `LocalService` = structure du code.
+- **Partout** :
+  - **menus** : `SiteNavData` (serveur, layout) → contexte `useSiteNav()` (`src/components/layout/site-nav.tsx`) pour l'en-tête, le menu mobile et le sous-menu ; le pied de page lit le catalogue ;
+  - **pages** : accueil (cartes, sections Kobido et 5 Continents, Rituel Horizon, carte abonnement), `/reserver`, CGV, 404 ;
+  - **données** : sitemap (`indexedPagesFor`), JSON-LD (`siteGraph(catalog)`, `priceRange` calculé), cartes cadeaux (**prix normal**, promo exclue), module de réservation.
+- **Prix** :
+  - composant `<Price>` / `<VariantPrice>` (`src/components/ui/price.tsx`) : prix barré, puis prix promo, texte pour lecteurs d'écran ;
+  - `describeVariant()` pour le texte (« au lieu de ») ;
+  - **abonnement** calculé (`SubscriptionPrice`) ; les montants sont retirés de `home.abo.text` et `kobido.reserver.cure`.
+- **Annonce (02/12, remplace le bandeau, demande de Maxime)** : `AnnouncementPopup` (`src/components/layout/announcement-popup.tsx`, monté dans l'en-tête) sur **la page choisie** seulement (`announcementPages()` : carte cadeau, soins et tarifs, pages de soin, chacune avec son bouton vers `#formules` / `#soins` / `#reserver`).
+  - Comportement : fenêtre **non bloquante** (pas de voile ni d'interstitiel), en bas à gauche sur ordinateur, au-dessus de la barre « Réserver » sur mobile.
+  - Ouverture : quand le visiteur a fait défiler 40 % d'un écran, ou après 12 s. Une fois par visite (`sessionStorage`, clé selon le titre).
+  - Accessibilité : `role="dialog"` titré, sans vol de focus ; croix et Échap.
+  - En mode édition : affichée tout de suite, avec « Modifier l'annonce ».
+  - ⚠️ Une règle CSS globale **hors `@layer`** ajoutée à la fin de `globals.css` n'était pas servie par Tailwind 4 : la mettre dans `@layer base`.
+- **Édition** :
+  - interface : `src/cms/catalog/` (`VariantEditor`, `ServiceVisibility`, `AnnouncementEditor` sur fond clair `paper-soft`, `controls`). Libellés « Visible » (soin et durée) ; légende Promo / Visible en tête de `/reserver` ;
+  - **mobile (02/12, `/impeccable adapt`)** : en mode édition, chaque soin est une ligne compacte (vignette, nom en lien vers sa page, « Visible ») ; ses formules sont en lignes séparées par des filets, sans carte ni libellés au-dessus (durée, prix et « Visible » sur la première ligne, la promo sur la seconde) ; les formules d'un soin masqué sont repliées. L'interrupteur « Visible » d'une durée n'apparaît que si le soin en a plusieurs (Kobido). L'annonce est repliée tant qu'elle est éteinte (« Rédiger l'annonce »), avec une seule phrase d'aide. Mesures à 390 px : bloc des soins de 2 870 à 1 570 px, page de 5 218 à 3 919 px. Le hero et « Bon à savoir » restent en place, car leurs textes s'éditent sur cette page ;
+  - **état des interrupteurs** : `useAutosave` (`src/cms/catalog/use-autosave.ts`). L'état local fait foi, les enregistrements partent en file (le dernier gagne), les contrôles ne sont jamais désactivés, et en cas d'erreur la valeur revient à la dernière acceptée. Les éditeurs ne sont plus remontés à chaque rafraîchissement : avant, un clic pendant l'enregistrement du champ précédent était perdu (« il faut cliquer deux fois », Maxime 02/12) ;
+  - actions : `src/cms/catalog-actions.ts`. La durée est contrôlée par l'API publique SimplyBook (`/public/services/item/id/{id}`) et bloquée si elle diffère. Au moins un soin doit rester visible.
+  - `editorClient()` est déplacé dans `src/cms/editor-client.ts` (server-only).
+  - Barre d'édition : libellés lisibles (« Kobido 1h · tarif ») et confirmation avant de publier un masquage. Le bandeau cookies est masqué en mode édition.
+- **Tests** :
+  - `npm run test:unit` : 20 tests du modèle, de la navigation et des liens du bandeau ;
+  - `npm run test:catalogue` : Playwright WebKit desktop, 10 scénarios, dont « un seul clic suffit » et un scénario **visiteur** sur l'annonce publiée (ignoré s'il n'y en a pas). Il faut que le serveur `npm run dev` soit lancé. Les brouillons `catalog.*` sont mis de côté au début et restaurés à la fin. Un compte éditeur de test est créé puis supprimé ; seulement des brouillons `catalog.*`, jamais de publication ; les brouillons du catalogue d'avant le test sont restaurés. Config `playwright.catalogue.config.ts`, `tests/catalogue/`.
+  - Dernier passage (02/12) : **10/10**, unitaires 21/21, mobiles 32/32 (ligne de prix de `/reserver` autorisée à passer à la ligne : le prix barré débordait de 1 px à 320 px), build statique OK.
+  - ⚠️ **Publié par Maxime le 02/12 (14h57)**, actif au prochain déploiement :
+    - Jambes légères à 130 €, en promo à 120 € ;
+    - annonce « Noël : CARTE CADEAU à -20% ! Profitez de l'offre. » sur `/carte-cadeau`.
+
+    **Aucune remise n'existe sur les cartes cadeaux** (vendues au prix normal) : à régler avant de déployer.
+  - **Non testé** : la redirection d'un soin masqué pour un vrai visiteur (il faudrait publier sur la base de production).
 
 ## Référencement après la mise en ligne (28/11/2026)
 - Audit du site en ligne : titles, descriptions, canonical, Open Graph, images de partage, icônes, robots, sitemap, JSON-LD et H1 en place sur toutes les pages. Google affichait encore l'ancien site (Saint-Pierre-des-Corps) deux jours après la bascule.
@@ -279,7 +417,7 @@ Ruptures supprimées, avec des courbes freinées sans rebond (`--ease-out-expo` 
 - **Menu mobile** : taille bornée aussi par la hauteur (`min(60px, 11.2vw, 7.4svh)`) ; en paysage bas (≤ 32rem), menu et coordonnées en deux colonnes ; e-mail et téléphone retirés du menu sous 46rem de haut en portrait (déjà dans le pied de page) ; chaque ouverture repart du panneau principal, même si l'on rouvre pendant la fermeture.
 - **Raccourcis** : `section-y` à 3,5rem sous `md` ; abonnement + carte cadeau en rail ; FAQ de l'accueil à 3 questions sur mobile, « Voir d'autres questions » sans JS (case à cocher + `peer-checked`, tout reste dans le HTML et le JSON-LD) ; `/reserver` sans la description courte sous `sm` ; pages légales : sommaire repliable (< `lg`) et rythme resserré ; contact resserré.
 - **`SplitWords`** : `aria-label` seulement sur un titre `h1`–`h6` (interdit sur un `<p>`, relevé par Lighthouse).
-- **Tests mobiles Playwright** (`npm run test:mobile`, serveur `npm run dev` déjà lancé sur le port 3000, ou `BASE_URL`) : `playwright.config.ts`, `tests/mobile/mobile.spec.ts`, **WebKit** (moteur de Safari) avec profils iPhone 15 et iPhone SE. 32 tests : aucun débordement sur 11 pages, menu (tailles identiques, sous-menu sur une ligne, tient dans l'écran, retour, focus, `inert`, réouverture), rail aimanté et jauge, en-tête masquable, pied de page, module (champs après le créneau, **sans envoi** ; ignoré si l'agenda ne répond pas). Limite : WebKit mobile ne simule ni molette ni glissement, les défilements sont faits en JS.
+- **Tests mobiles Playwright** (`npm run test:mobile`, serveur `npm run dev` déjà lancé sur le port 3000, ou `BASE_URL`) : `playwright.config.ts`, `tests/mobile/mobile.spec.ts`, **WebKit** (moteur de Safari) avec profils iPhone 15 et iPhone SE (remplacés le 02/12 par un seul profil iPhone 18 Pro, voir « Grande passe mobile, accueil »). 32 tests : aucun débordement sur 11 pages, menu (tailles identiques, sous-menu sur une ligne, tient dans l'écran, retour, focus, `inert`, réouverture), rail aimanté et jauge, en-tête masquable, pied de page, module (champs après le créneau, **sans envoi** ; ignoré si l'agenda ne répond pas). Limite : WebKit mobile ne simule ni molette ni glissement, les défilements sont faits en JS.
 - **Lighthouse mobile** (build de production) : 100 en performance, accessibilité et bonnes pratiques sur accueil, Kobido, 5 Continents, Calme et harmonie, Le salon, Carte cadeau, Soins et tarifs, CGV ; SEO à 69 = `noindex` voulu hors du vrai domaine. **Piste ouverte** : `/contact` à 81 en performance (LCP 4,7 s simulé alors que l'image démarre aussi tôt qu'ailleurs ; probablement une partie rendue en différé), non traitée.
 - **Simulateur iOS (28/11/2026)** : Xcode installé, site testé dans Safari sur iPhone Air (iOS 26), en ligne et en local (le simulateur joint `localhost`). OK : accueil, menu et sous-menu Soins, en-tête masquable, rail aimanté, module (créneaux réels, défilement vers les coordonnées, **aucun zoom** au focus, rien envoyé), 5 Continents, Contact, pied de page.
   - **Corrigé** : Safari 26 étend la couleur d'un élément fixé au bord bas dans sa barre d'outils → bande noire pleine largeur sous les pages claires (même barre masquée, car elle descendait de 16 px en se masquant). La barre « Réserver » flotte désormais à 12 px du bord (`inset-x-3 bottom-[max(0.75rem,safe-area)]`) et se masque par `scale-95` + fondu, sans descendre. **Règle** : aucun élément fixe ne doit toucher le bord bas de l'écran.

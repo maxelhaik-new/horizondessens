@@ -81,18 +81,22 @@ function Message({
   cardLabel?: string;
 }) {
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <p className="text-eyebrow text-accent-800">Carte cadeau</p>
+    <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
+      <p className="text-eyebrow text-accent-800 max-md:text-[0.6875rem]">
+        Carte cadeau
+      </p>
       <h1 className="text-display text-balance">
         {error ? "Le paiement n'a pas pu s'ouvrir" : "Paiement interrompu"}
       </h1>
-      <p className="text-lead text-pretty text-ink-soft">
+      <p className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]">
         {error
           ? "Le service de paiement ne répond pas pour le moment. Aucun montant n'a été débité : vous pouvez réessayer dans quelques instants."
           : "Vous avez quitté la page de paiement avant de régler. Aucun montant n'a été débité et rien n'a été envoyé."}
       </p>
       {cardLabel ? (
-        <p className="text-body text-ink-soft">{cardLabel}</p>
+        <p className="text-body text-ink-soft max-md:text-[0.875rem]">
+          {cardLabel}
+        </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-6 pt-2">
         {retry ?? (
@@ -109,7 +113,7 @@ function Message({
           </Link>
         ) : null}
       </div>
-      <p className="text-body text-pretty text-ink-soft">
+      <p className="text-body text-pretty text-ink-soft max-md:text-[0.875rem]">
         Un souci qui persiste ? Appelez le{" "}
         <a
           href={site.phone.href}

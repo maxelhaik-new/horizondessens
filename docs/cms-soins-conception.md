@@ -1,6 +1,16 @@
 # Admin des soins : prix, durées, promos, visibilité
 
-> **Proposition de conception (02/12/2026), rien n'est codé.** À valider par Maxime (questions en fin de document).
+> **Conception du 02/12/2026, développée le 02/12/2026.** Écarts avec cette proposition et réponses aux questions : section 0 ci-dessous. Guide d'usage : `docs/cms.md` (« Soins et tarifs »).
+
+## 0. Ce qui a été développé (écarts avec la proposition)
+
+- **Interface dans `/reserver`** en mode édition, et non dans un panneau latéral.
+- **Annonce en popup** sur une page choisie (remplace le bandeau de tout le site, demande de Maxime du 02/12). Elle se règle en tête de `/reserver`.
+- **Pas de nouvelles tables** : les réglages sont des valeurs du CMS sous des clés `catalog.*` (`cms_content`, `cms_drafts`, `cms_revisions`). Brouillons, « Publier », historique et RLS sont ceux du CMS, sans migration. La validation est faite par le code (`src/services/catalog/model.ts`).
+- **Ancres** : on garde `#reserver-<minutes>` (les durées d'un soin restent uniques, c'est contrôlé), au lieu de passer à l'ID SimplyBook.
+- **Pas de dates** : promo et bandeau s'allument et s'éteignent à la main, donc pas de tâche Cron.
+- **Réponses de Maxime** (§8) : 1. promo et carte cadeau : non tranché → carte au **prix normal** ; 2. durée **bloquée** ; 3. **redirection** ; 4. **à la main** ; 5. **ligne calculée**.
+
 >
 > **Périmètre** :
 > - modifier le prix et la durée des soins existants ;

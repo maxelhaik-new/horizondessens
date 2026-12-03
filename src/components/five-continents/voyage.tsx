@@ -18,16 +18,16 @@ export async function FiveContinentsVoyage() {
   if (items.length === 0) return null;
 
   const heading = (
-    <header className="grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
+    <header className="grid gap-2 md:gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
       <SplitWords
         text={c["voyage.title"]}
         edit={c.edit("voyage.title")}
-        className="text-h2 text-balance"
+        className="text-h2 text-balance max-md:text-[1.75rem] max-md:leading-[1.15]"
       />
       <Reveal>
         <p
           {...c.edit("voyage.intro")}
-          className="max-w-md text-lead text-pretty text-white/75"
+          className="max-w-md text-lead text-pretty text-white/75 max-md:text-[0.875rem] max-md:leading-[1.55]"
         >
           {c["voyage.intro"]}
         </p>

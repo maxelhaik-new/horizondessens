@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -34,6 +34,10 @@ type EditorProps = {
   /** Clés dont le contenu diffère du code (publié ou brouillon). */
   customKeys: string[];
   editor: { email: string } | null;
+  /** Libellés des brouillons hors registre (réglages du catalogue). */
+  extraLabels?: Record<string, string>;
+  /** Avertissement à confirmer avant de publier (masquage d'un soin). */
+  publishWarning?: string | null;
 };
 
 type Active = { target: TextTarget; el: HTMLElement; length: number };
@@ -54,6 +58,8 @@ export function CmsEditor({
   draftKeys,
   customKeys,
   editor,
+  extraLabels = {},
+  publishWarning = null,
 }: EditorProps) {
   const [preview, setPreview] = useState(false);
   const [active, setActive] = useState<Active | null>(null);
@@ -332,6 +338,8 @@ export function CmsEditor({
       <Toolbar
         count={count}
         draftKeys={draftKeys}
+        extraLabels={extraLabels}
+        publishWarning={publishWarning}
         fields={fields}
         editor={editor}
         preview={preview}
@@ -458,6 +466,8 @@ function Toolbar({
   count,
   draftKeys,
   fields,
+  extraLabels,
+  publishWarning,
   editor,
   preview,
   pending,
@@ -469,6 +479,8 @@ function Toolbar({
   count: number;
   draftKeys: string[];
   fields: Record<string, FieldDef>;
+  extraLabels: Record<string, string>;
+  publishWarning: string | null;
   editor: { email: string } | null;
   preview: boolean;
   pending: boolean;
@@ -477,9 +489,14 @@ function Toolbar({
   onDiscardAll: () => void;
   onDiscard: (key: string) => void;
 }) {
-  const [openState, setOpen] = useState<"drafts" | "menu" | "confirm" | null>(
-    null,
-  );
+  const [openState, setOpen] = useState<
+    "drafts" | "menu" | "confirm" | "publish" | null
+  >(null);
+  const router = useRouter();
+  const find = (key: string) =>
+    document.querySelector<HTMLElement>(
+      `[data-cms="${CSS.escape(key)}"], [data-cms-anchor="${CSS.escape(key)}"]`,
+    );
   // Plus rien à publier : la liste et la confirmation se referment.
   const open = count === 0 && openState !== "menu" ? null : openState;
 
@@ -520,18 +537,24 @@ function Toolbar({
                   type="button"
                   className="truncate text-left"
                   onClick={() => {
-                    const el = document.querySelector(
-                      `[data-cms="${CSS.escape(key)}"]`,
-                    );
-                    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    const el = find(key);
+                    if (el)
+                      el.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    else if (key.startsWith("catalog."))
+                      router.push("/reserver#soins");
                   }}
                   title={
-                    document.querySelector(`[data-cms="${CSS.escape(key)}"]`)
+                    find(key)
                       ? "Voir sur la page"
-                      : "Sur une autre page"
+                      : key.startsWith("catalog.")
+                        ? "Voir dans Soins et tarifs"
+                        : "Sur une autre page"
                   }
                 >
-                  {fields[key]?.label ?? key}
+                  {fields[key]?.label ?? extraLabels[key] ?? key}
                 </button>
                 <button
                   type="button"
@@ -544,6 +567,35 @@ function Toolbar({
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {open === "publish" && publishWarning ? (
+        <div
+          role="alertdialog"
+          aria-label="Confirmer la publication"
+          className="absolute bottom-full left-1/2 mb-2 w-[min(24rem,calc(100vw-16px))] -translate-x-1/2 animate-[cms-pop_.2s_ease-out] rounded-2xl bg-paper-soft p-4 text-[13px] leading-relaxed text-ink shadow-soft"
+        >
+          <p>{publishWarning}</p>
+          <div className="mt-3 flex justify-end gap-2">
+            <button
+              type="button"
+              className="rounded-full px-4 py-2 hover:bg-ink/[0.05]"
+              onClick={() => setOpen(null)}
+            >
+              Revoir
+            </button>
+            <button
+              type="button"
+              className="rounded-full bg-night px-4 py-2 font-medium text-white"
+              onClick={() => {
+                setOpen(null);
+                onPublish();
+              }}
+            >
+              Publier quand même
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -630,7 +682,9 @@ function Toolbar({
             <button
               type="button"
               className={`${pill} bg-paper text-ink hover:bg-white`}
-              onClick={onPublish}
+              onClick={() =>
+                publishWarning ? setOpen("publish") : onPublish()
+              }
               disabled={pending || count === 0}
             >
               Publier

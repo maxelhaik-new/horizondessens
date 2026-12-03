@@ -5,10 +5,7 @@ import { getContents } from "@/content/get-content";
 export async function WordsBand() {
   const c = await getContents(["home.marquee.items"] as const);
   return (
-    <section
-      aria-label="L'esprit des soins"
-      className="bg-paper py-10 md:py-16"
-    >
+    <section aria-label="L'esprit des soins" className="bg-paper py-6 md:py-16">
       <Marquee
         items={c["home.marquee.items"]}
         edit={(i) => c.edit("home.marquee.items", i)}

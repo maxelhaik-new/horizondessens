@@ -257,10 +257,12 @@ export function BookingModule({
       <input type="hidden" name="time" value={time ?? ""} />
 
       {/* 1. Formule, jour, heure */}
-      <div className="flex flex-col gap-6 rounded-card bg-paper-soft p-5 sm:p-6 md:gap-8 md:p-10">
+      <div className="flex flex-col gap-5 rounded-[1.5rem] bg-paper-soft p-4 sm:p-6 md:gap-8 md:rounded-card md:p-10">
         {options.length > 1 ? (
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 text-eyebrow text-accent-800">Durée</legend>
+            <legend className="mb-3 text-eyebrow text-accent-800 max-md:sr-only">
+              Durée
+            </legend>
             <div className="flex flex-wrap gap-2">
               {options.map((o) => (
                 <label
@@ -293,7 +295,7 @@ export function BookingModule({
           className="flex scroll-mt-24 flex-col gap-4"
         >
           <div className="flex items-center justify-between gap-4">
-            <p className="text-h4 font-serif tracking-[-0.02em] italic first-letter:uppercase">
+            <p className="text-h4 font-serif tracking-[-0.02em] italic first-letter:uppercase max-md:text-xl">
               {periodStart
                 ? monthYear.format(asUtc(periodStart))
                 : "Choisissez un jour"}
@@ -344,7 +346,7 @@ export function BookingModule({
               ? Array.from({ length: 14 }, (_, i) => (
                   <span
                     key={i}
-                    className="h-[4.5rem] animate-pulse rounded-2xl bg-paper"
+                    className="h-16 animate-pulse rounded-2xl bg-paper md:h-[4.5rem]"
                   />
                 ))
               : days.map((d) => {
@@ -358,7 +360,7 @@ export function BookingModule({
                       aria-pressed={selected}
                       onClick={() => setDate(d.date)}
                       className={cn(
-                        "flex h-[4.5rem] cursor-pointer flex-col items-center justify-center rounded-2xl text-center transition-colors duration-300",
+                        "flex h-16 cursor-pointer flex-col items-center justify-center rounded-2xl text-center transition-colors duration-300 md:h-[4.5rem]",
                         selected
                           ? "bg-night text-white"
                           : open
@@ -404,10 +406,10 @@ export function BookingModule({
             key={selectedDay.date}
             className="flex animate-settle flex-col gap-4"
           >
-            <legend className="mb-4 text-eyebrow text-accent-800">
+            <legend className="mb-3 text-eyebrow text-accent-800 md:mb-4">
               {longDate.format(asUtc(selectedDay.date))}
             </legend>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-4 gap-2">
               {selectedDay.times.map((t) => (
                 <button
                   key={t}
@@ -441,7 +443,12 @@ export function BookingModule({
       {/* 2. Coordonnées */}
       <div
         ref={contactRef}
-        className="flex scroll-mt-6 flex-col gap-5 rounded-card bg-paper-soft p-5 sm:p-6 md:p-10"
+        className={cn(
+          "flex scroll-mt-6 flex-col gap-5 rounded-[1.5rem] bg-paper-soft p-4 sm:p-6 md:rounded-card md:p-10",
+          // Mobile : la carte n'apparaît qu'une fois le créneau choisi
+          // (avant, elle ne disait que « choisissez d'abord un jour »).
+          !(date && time) && "max-lg:hidden",
+        )}
       >
         <div className="flex items-baseline justify-between gap-4">
           <p className="text-h4 font-serif tracking-[-0.02em] italic">
@@ -602,16 +609,19 @@ export function BookingModule({
 /** Réservation en ligne indisponible : téléphone et formulaire de contact. */
 export function BookingFallback() {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-card bg-paper-soft p-8 md:p-12">
-      <p className="text-h4 font-serif tracking-[-0.02em] italic">
+    <div
+      data-booking-fallback
+      className="flex flex-col items-start gap-3 rounded-[1.5rem] bg-paper-soft p-6 md:gap-4 md:rounded-card md:p-12"
+    >
+      <p className="text-h4 font-serif tracking-[-0.02em] text-balance italic max-md:text-[1.375rem] max-md:leading-[1.2]">
         Réservez par téléphone ou par message
       </p>
-      <p className="max-w-lg text-body text-pretty text-ink-soft">
+      <p className="max-w-lg text-body text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]">
         La réservation en ligne de ce soin n&apos;est pas disponible pour le
         moment. Appelez-moi ou écrivez-moi : je vous propose un créneau
         rapidement.
       </p>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 md:pt-0">
         <a
           href={site.phone.href}
           className={buttonClass({ variant: "primary", plain: true })}

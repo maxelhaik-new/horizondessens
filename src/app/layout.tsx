@@ -2,13 +2,16 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
 import { CmsEditorRoot } from "@/cms/editor-root";
+import { ChromeTint } from "@/components/layout/chrome-tint";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SiteNavData } from "@/components/layout/site-nav-data";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TrialsDock } from "@/components/trials/trials";
 import { isIndexable, siteGraph } from "@/lib/seo";
+import { getCatalog } from "@/services/catalog";
 import { site } from "@/lib/site";
 
 import { fontLogo, fontSans, fontSerif, trialFontVariables } from "./fonts";
@@ -52,11 +55,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7ece9",
   // Plein écran jusque sous l'encoche ; les éléments fixés en bas
   // (barre « Réserver ») tiennent compte de `safe-area-inset-bottom`.
   viewportFit: "cover",
 };
+
+/** JSON-LD commun : offres et prix lus dans le catalogue des soins. */
+async function SiteJsonLd() {
+  return <JsonLd data={siteGraph(await getCatalog())} />;
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -72,16 +79,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Aller au contenu
         </a>
         <SmoothScroll>
-          <Header />
+          <SiteNavData>
+            <Header />
+          </SiteNavData>
           <main id="contenu" className="flex-1">
             {children}
           </main>
           <Footer />
           <CookieBanner />
+          <ChromeTint />
         </SmoothScroll>
         {/* TEMPORAIRE : essais typographiques (CONTEXTE.md §15). */}
         <TrialsDock />
-        <JsonLd data={siteGraph} />
+        <SiteJsonLd />
         <Suspense>
           <CmsEditorRoot />
         </Suspense>

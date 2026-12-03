@@ -91,14 +91,17 @@ export function RevealItem({
   children,
   className,
   as = "div",
+  testId,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "li";
+  /** Repère des tests (`data-testid`). */
+  testId?: string;
 }) {
   const Component = motion[as];
   return (
-    <Component className={className} variants={item}>
+    <Component className={className} variants={item} data-testid={testId}>
       {children}
     </Component>
   );

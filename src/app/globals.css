@@ -266,6 +266,26 @@
   }
 }
 
+/* --- Tuiles d'une mosaïque ouvertes en cascade (cf. Le salon, InView) --- */
+.tile-in {
+  clip-path: inset(22% 0 0 0);
+  opacity: 0;
+  transition:
+    clip-path 1s var(--ease-out-expo),
+    opacity 0.6s var(--ease-soft);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+[data-inview="true"] .tile-in {
+  clip-path: inset(0);
+  opacity: 1;
+}
+@media (scripting: none) {
+  .tile-in {
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
 /* --- Base --- */
 
 @layer base {
@@ -341,6 +361,12 @@ html.lenis body {
   line-height: 1.7;
   letter-spacing: 0.008em;
   text-wrap: pretty;
+  /* Mobile (03/12/2026) : textes courants à 15 px, comme le reste du site */
+  @media (width < 48rem) {
+    gap: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
 }
 .legal-prose h3 {
   margin-top: 0.75rem;
@@ -380,7 +406,7 @@ html.lenis body {
   }
   border-radius: var(--radius-panel);
   background: var(--color-paper-soft);
-  padding: 1.5rem;
+  padding: 1.25rem;
   @media (width >= 40rem) {
     grid-template-columns: 11rem 1fr;
     padding: 2rem;
@@ -412,7 +438,8 @@ html.lenis body {
  *   (confirmer un RDV, envoyer, payer, télécharger) et à un seul appel par
  *   page au plus (appel final de l'accueil, barre mobile).
  * - `btn-light` : pilule blanche, pour les fonds sombres et les photos.
- * Modificateurs : `btn-sm` (44 px), `btn-plain` (sans pastille, centré).
+ * Modificateurs : `btn-sm` (44 px), `btn-sm-mobile` (44 px sous `md`
+ * seulement), `btn-plain` (sans pastille, centré).
  *
  * Geste « remix » : la pastille passe de gauche à droite au survol pendant
  * que le texte glisse d'autant (décalage = padding gauche − padding droit).
@@ -477,6 +504,16 @@ html.lenis body {
     --btn-dot: 2rem;
     --btn-gap: 0.875rem;
     --btn-pr: 1.125rem;
+  }
+
+  /* Petite taille sous `md` seulement (blocs compacts de l'accueil mobile). */
+  @media (width < 48rem) {
+    .btn-sm-mobile {
+      --btn-h: 2.75rem;
+      --btn-dot: 2rem;
+      --btn-gap: 0.875rem;
+      --btn-pr: 1.125rem;
+    }
   }
 
   .btn-label {

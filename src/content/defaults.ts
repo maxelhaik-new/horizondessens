@@ -165,7 +165,7 @@ export const contentDefaults: ContentValues = {
   // --- Abonnement & carte cadeau ---
   "home.abo.title": "Prendre soin de vous, toute l'année",
   "home.abo.text":
-    "L'abonnement Kobido : 6 séances dans l'année, à 90 € la séance. Pour faire du soin un rendez-vous, pas une exception.",
+    "L'abonnement Kobido : 6 séances dans l'année, à tarif réduit. Pour faire du soin un rendez-vous, pas une exception.",
   "home.cadeau.image": {
     src: "/images/carte-cadeau/main-carte-2.jpg",
     alt: "Main tenant une carte cadeau Horizon des Sens",
@@ -281,7 +281,7 @@ export const contentDefaults: ContentValues = {
   "kobido.reserver.text":
     "Le Kobido complet : visage, nuque et cuir chevelu, après un temps d'échange. En 1h15, plus de temps pour la nuque, les épaules et le repos final.",
   "kobido.reserver.cure":
-    "Les effets du Kobido se prolongent avec la régularité. L'abonnement réunit 6 séances dans l'année, à 90 € la séance au lieu de 100 €.",
+    "Les effets du Kobido se prolongent avec la régularité. L'abonnement réunit 6 séances dans l'année.",
 
   "kobido.faq.title": "Questions sur le Kobido",
   "kobido.faq.intro":

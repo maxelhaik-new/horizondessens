@@ -9,7 +9,8 @@ import { KobidoReserve } from "@/components/kobido/reserve";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd, ids, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { localServices } from "@/services/local-services";
+import { HiddenServiceNotice } from "@/components/service-page/hidden-notice";
+import { serviceForPage } from "@/services/catalog";
 
 // Metas fixes (non éditables) — mots-clés : « Kobido Tours », « Kobido Saint-Cyr-sur-Loire ».
 export const metadata: Metadata = pageMetadata({
@@ -19,33 +20,33 @@ export const metadata: Metadata = pageMetadata({
   path: "/kobido",
 });
 
-const kobido = localServices.find((s) => s.slug === "kobido");
-
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Kobido, massage facial japonais",
-    serviceType: "Massage du visage Kobido",
-    areaServed: ["Saint-Cyr-sur-Loire", "Tours"],
-    provider: { "@id": ids.business },
-    url: `${site.url}/kobido`,
-    offers: kobido?.variants
-      .filter((v) => v.priceEuros !== null)
-      .map((v) => ({
-        "@type": "Offer",
-        name: `Kobido ${v.durationMinutes} min`,
-        price: v.priceEuros,
-        priceCurrency: "EUR",
-      })),
-  },
-  breadcrumbJsonLd([["Kobido", "/kobido"]]),
-];
-
 /** Page Kobido : référence pour le public qui cherche ce soin. */
-export default function KobidoPage() {
+export default async function KobidoPage() {
+  const { service: kobido, hidden } = await serviceForPage("kobido");
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: "Kobido, massage facial japonais",
+      serviceType: "Massage du visage Kobido",
+      areaServed: ["Saint-Cyr-sur-Loire", "Tours"],
+      provider: { "@id": ids.business },
+      url: `${site.url}/kobido`,
+      offers: kobido?.variants
+        .filter((v) => v.priceEuros !== null)
+        .map((v) => ({
+          "@type": "Offer",
+          name: `Kobido ${v.durationMinutes} min`,
+          price: v.priceEuros,
+          priceCurrency: "EUR",
+        })),
+    },
+    breadcrumbJsonLd([["Kobido", "/kobido"]]),
+  ];
+
   return (
     <>
+      {hidden ? <HiddenServiceNotice /> : null}
       <KobidoHero />
       <KobidoOrigin />
       <KobidoGestures />

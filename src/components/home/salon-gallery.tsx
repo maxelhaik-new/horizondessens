@@ -34,25 +34,30 @@ export function SalonGallery({
   const x = useSpring(raw, { stiffness: 90, damping: 30 });
 
   return (
-    <div ref={ref} className="mt-14 md:mt-20">
+    <div ref={ref} className="mt-8 md:mt-20">
       {/* Mobile / mouvement réduit : scroll horizontal natif */}
       <ul
         className={cn(
-          "flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto px-5 pb-2",
+          "flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] items-end gap-2.5 overflow-x-auto px-5 pb-2 md:gap-4",
           reduceMotion ? "md:px-8" : "md:hidden",
         )}
       >
         {images.map((img, i) => (
           <li
             key={i}
-            className="relative aspect-[4/5] w-[78vw] shrink-0 snap-center overflow-hidden rounded-card md:w-[40vw]"
+            className={cn(
+              "relative shrink-0 snap-start overflow-hidden rounded-[1.25rem] md:rounded-card",
+              i % 2 === 0
+                ? "aspect-[4/5] w-[50vw] md:w-[30vw]"
+                : "aspect-[3/2] w-[62vw] md:w-[44vw]",
+            )}
           >
             <Image
               {...img.edit}
               src={img.src}
               alt={img.alt}
               fill
-              sizes="80vw"
+              sizes="(min-width: 768px) 45vw, 62vw"
               className="object-cover"
             />
           </li>

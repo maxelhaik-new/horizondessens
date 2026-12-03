@@ -6,7 +6,10 @@ import { getContents } from "@/content/get-content";
 import { routes } from "@/lib/navigation";
 import { site } from "@/lib/site";
 
-/** Bon à savoir : annulation, règlement, carte cadeau, jour du soin. */
+/**
+ * Bon à savoir : annulation, règlement, carte cadeau, jour du soin.
+ * Mobile (passe du 03/12/2026) : grille 2 × 2 en petit, titre à 28 px.
+ */
 export async function BookingInfos() {
   const c = await getContents([
     "reserver.infos.title",
@@ -14,38 +17,42 @@ export async function BookingInfos() {
   ] as const);
 
   return (
-    <section className="section-y">
-      <div className="container-site flex flex-col gap-10 md:gap-12">
+    <section className="section-y max-md:py-10">
+      <div className="container-site flex flex-col gap-5 md:gap-12">
         <SplitWords
           text={c["reserver.infos.title"]}
           edit={c.edit("reserver.infos.title")}
-          className="text-h2 text-balance"
+          className="text-h2 text-balance max-md:text-[1.75rem] max-md:leading-[1.15]"
         />
         <RevealGroup
           as="ul"
-          className="grid gap-x-10 gap-y-8 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-5 md:gap-x-10 md:gap-y-8 md:pt-10 lg:grid-cols-4"
         >
           {c["reserver.infos.items"].map((item, i) => (
-            <RevealItem key={i} as="li" className="flex flex-col gap-3">
-              <span className="font-serif text-3xl leading-none text-accent-800 italic lining-nums tabular-nums">
+            <RevealItem
+              key={i}
+              as="li"
+              className="flex flex-col gap-1.5 md:gap-3"
+            >
+              <span className="font-serif text-xl leading-none text-accent-800 italic lining-nums tabular-nums md:text-3xl">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3
                 {...c.edit("reserver.infos.items", i, "title")}
-                className="text-h4"
+                className="text-h4 max-md:text-[1.0625rem] max-md:leading-snug"
               >
                 {item.title}
               </h3>
               <p
                 {...c.edit("reserver.infos.items", i, "text")}
-                className="text-body text-pretty text-ink-soft"
+                className="text-body text-pretty text-ink-soft max-md:text-[0.8125rem] max-md:leading-[1.55]"
               >
                 {item.text}
               </p>
             </RevealItem>
           ))}
         </RevealGroup>
-        <p className="text-body text-ink-soft">
+        <p className="text-body text-pretty text-ink-soft max-md:text-[0.8125rem]">
           Une autre question ? Appelez-moi au{" "}
           <a
             href={site.phone.href}

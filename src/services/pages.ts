@@ -1,7 +1,7 @@
 import { routes } from "@/lib/navigation";
 
 import { localServices } from "./local-services";
-import type { ServiceSlug } from "./types";
+import type { Service, ServiceSlug } from "./types";
 
 /**
  * Pages de soin (hors Kobido) : gabarit générique en 5 sections
@@ -68,8 +68,52 @@ export function bookingAnchor(slug: ServiceSlug, minutes?: number) {
   return `${servicePath(slug)}#reserver${minutes ? `-${minutes}` : ""}`;
 }
 
-/** Sous-menu « Soins » et liens du pied de page : une entrée par page de soin. */
-export const soinsNav = localServices.map((service) => ({
-  label: service.name,
-  href: servicePath(service.slug),
-}));
+export type SoinNavItem = { label: string; href: string };
+
+/**
+ * Sous-menu « Soins » et liens du pied de page : une entrée par page de
+ * soin VISIBLE (liste lue dans le catalogue, `getServices()`).
+ */
+export function soinsNavOf(services: readonly Service[]): SoinNavItem[] {
+  return services.map((service) => ({
+    label: service.name,
+    href: servicePath(service.slug),
+  }));
+}
+
+/** Pages des soins masqués (retirées des menus et du sitemap). */
+export function hiddenServicePaths(visible: readonly Service[]): string[] {
+  const shown = new Set(visible.map((s) => s.slug));
+  return localServices
+    .filter((s) => !shown.has(s.slug))
+    .map((s) => servicePath(s.slug));
+}
+
+/** Page qui peut porter l'annonce en popup, et l'action proposée. */
+export type AnnouncementPage = {
+  label: string;
+  href: string;
+  /** Bouton du popup : mène à la section utile de la page. */
+  cta: { label: string; anchor: string };
+};
+
+/** Pages où l'annonce peut s'afficher (liste blanche). */
+export function announcementPages(): AnnouncementPage[] {
+  return [
+    {
+      label: "Carte cadeau",
+      href: routes.carteCadeau,
+      cta: { label: "Choisir ma carte", anchor: "#formules" },
+    },
+    {
+      label: "Soins et tarifs",
+      href: routes.reserver,
+      cta: { label: "Voir les soins", anchor: "#soins" },
+    },
+    ...localServices.map((service) => ({
+      label: service.name,
+      href: servicePath(service.slug),
+      cta: { label: "Réserver", anchor: "#reserver" },
+    })),
+  ];
+}

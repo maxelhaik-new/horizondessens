@@ -85,9 +85,24 @@ Migration : `supabase/migrations/20261123180000_cms.sql` (appliquée le 23/11/20
 
 Dans le mode édition, un clic sur un texte qui est aussi un lien (titre de carte, question de FAQ) le **modifie** au lieu de l'ouvrir. Pour naviguer, utiliser le menu. Pour ouvrir une réponse de FAQ, cliquer sur le **+**.
 
+### Soins et tarifs (prix, durées, promo, visibilité, bandeau)
+
+Depuis le 02/12/2026, en mode édition, la page **Soins et tarifs** (`/reserver`) permet de régler le catalogue :
+
+1. **Annonce** (en haut de la page) : un titre, un texte facultatif et la page où elle s'affiche, puis l'interrupteur « Activée ». Sur cette page, elle apparaît en petite fenêtre en bas de l'écran, quand le visiteur fait défiler la page, une fois par visite.
+2. Pour chaque soin, **« Visible »** : le masquer le retire du menu, de l'accueil, des tarifs, des cartes cadeaux et du sitemap. Sa page renvoie les visiteurs vers Soins et tarifs.
+3. Pour chaque durée :
+   - **Durée** : elle doit d'abord être changée dans SimplyBook, sinon le site refuse ;
+   - **Prix** ;
+   - **Promo** : écrire le prix promo, puis l'activer ; il s'affiche barré partout ;
+   - **Visible** : masquer une seule durée.
+4. Comme les textes : tout reste en brouillon (« Non publié ») jusqu'à **Publier**. Une confirmation est demandée avant de publier le masquage d'un soin.
+
+Technique : réglages stockés dans les tables du CMS sous des clés `catalog.*` (voir `src/services/catalog/model.ts`), lus par `getCatalog()` ; actions `src/cms/catalog-actions.ts`, interface `src/cms/catalog/`. Tests : `npm run test:unit` (modèle), `npm run test:catalogue` (Playwright, compte éditeur de test temporaire, brouillons seulement).
+
 ## 5. Limites connues / suite possible
 - Pas d'interface pour l'historique : un retour à une ancienne version se fait en SQL depuis `cms_revisions`.
 - Pas de recadrage manuel des photos : le site les cadre au centre (`object-cover`). Un point focal par photo est possible plus tard.
 - Les anciennes photos ne sont pas supprimées du bucket (nettoyage à prévoir si besoin).
-- Les metas, menus, prix et durées restent dans le code ou dans SimplyBook (choix du projet).
+- Les metas et les menus restent dans le code. Prix, durées, promos et visibilité des soins : voir « Soins et tarifs » ci-dessus. Ajouter un soin passe encore par le code et SimplyBook.
 - Édition au clavier seul (sans souris) non prévue.

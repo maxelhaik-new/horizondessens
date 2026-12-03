@@ -62,3 +62,4 @@ serelin components/
 /.impeccable/review/
 /.impeccable/live/
 /.impeccable/hook.cache.json
+/tests/catalogue/.auth/

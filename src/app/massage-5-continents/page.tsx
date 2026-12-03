@@ -8,7 +8,8 @@ import { ServiceFaq } from "@/components/service-page/faq";
 import { ServiceReserve } from "@/components/service-page/reserve";
 import { breadcrumbJsonLd, ids, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { getService } from "@/services/get-services";
+import { HiddenServiceNotice } from "@/components/service-page/hidden-notice";
+import { serviceForPage } from "@/services/catalog";
 import { servicePages } from "@/services/pages";
 
 const page = servicePages["5-continents"];
@@ -27,7 +28,7 @@ export const metadata: Metadata = pageMetadata({
  * puis le socle commun des pages de soin (réserver, FAQ).
  */
 export default async function FiveContinentsPage() {
-  const service = await getService("5-continents");
+  const { service, hidden } = await serviceForPage("5-continents");
 
   const jsonLd = [
     {
@@ -52,6 +53,7 @@ export default async function FiveContinentsPage() {
 
   return (
     <>
+      {hidden ? <HiddenServiceNotice /> : null}
       <FiveContinentsHero />
       <FiveContinentsPrologue />
       <FiveContinentsVoyage />

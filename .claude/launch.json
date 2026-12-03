@@ -33,6 +33,18 @@
         "npm run build && npx next start -p 3010"
       ],
       "port": 3010
+    },
+    {
+      "name": "start-3012",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-p",
+        "3012"
+      ],
+      "port": 3012,
+      "autoPort": false
     }
   ]
 }

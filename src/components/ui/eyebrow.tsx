@@ -4,6 +4,14 @@ import type { EditAttrs } from "@/content/edit";
 import { cn } from "@/lib/cn";
 
 /**
+ * Sous `md`, la pastille devient une petite étiquette en capitales (passe
+ * mobile du 02/12/2026 : moins de hauteur, petits textes assumés). À passer
+ * dans `className` (ou `eyebrowClassName` de `SectionHeading`).
+ */
+export const eyebrowAsLabel =
+  "max-md:rounded-none max-md:bg-transparent max-md:p-0 max-md:text-[0.6875rem] max-md:font-semibold max-md:tracking-[0.14em]";
+
+/**
  * Pastille de section (signature Serelin, choisie par Maxime).
  * Texte accent-800 : contraste AA sur fond blanc translucide.
  */

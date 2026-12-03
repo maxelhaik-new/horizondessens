@@ -7,28 +7,10 @@ import { redirect } from "next/navigation";
 import { contentFields, type ContentKey } from "@/content/registry";
 import { validateField } from "@/content/validate";
 import { CMS_TAG, isCmsConfigured } from "@/lib/supabase/config";
+import { editorClient } from "./editor-client";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
-
-const SESSION_EXPIRED =
-  "Votre session a expiré. Reconnectez-vous sur /admin pour continuer.";
-
-/** Client Supabase d'un éditeur autorisé, ou un message d'erreur. */
-async function editorClient() {
-  if (!isCmsConfigured)
-    return { error: "Le CMS n'est pas configuré (clé Supabase absente)." };
-  const { isEnabled } = await draftMode();
-  if (!isEnabled) return { error: SESSION_EXPIRED };
-
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) return { error: SESSION_EXPIRED };
-
-  const { data: allowed } = await supabase.rpc("is_cms_editor");
-  if (!allowed) return { error: "Ce compte n'a pas les droits d'édition." };
-  return { supabase };
-}
 
 function isContentKey(key: string): key is ContentKey {
   return Object.hasOwn(contentFields, key);

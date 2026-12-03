@@ -2,7 +2,7 @@ import type { Metadata, MetadataRoute } from "next";
 
 import { routes } from "@/lib/navigation";
 import { site } from "@/lib/site";
-import { localServices } from "@/services/local-services";
+import type { Catalog } from "@/services/catalog/model";
 import { servicePages } from "@/services/pages";
 
 /*
@@ -169,101 +169,117 @@ const postalAddress = {
   addressCountry: site.address.country,
 };
 
+/** Pages indexées, sans les pages des soins masqués (sitemap). */
+export function indexedPagesFor(hiddenPaths: readonly string[]) {
+  return indexedPages.filter((page) => !hiddenPaths.includes(page.path));
+}
+
 /**
  * Graphe JSON-LD commun à tout le site : le site web, l'établissement et
  * la praticienne. Les pages y renvoient par `@id` au lieu de le répéter.
+ * Offres et fourchette de prix : soins visibles du catalogue.
  */
-export const siteGraph = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": ids.website,
-      url: site.url,
-      name: site.name,
-      alternateName: ["Horizon des sens", "horizondessens"],
-      inLanguage: "fr-FR",
-      publisher: { "@id": ids.business },
-    },
-    {
-      "@type": "HealthAndBeautyBusiness",
-      "@id": ids.business,
-      name: site.name,
-      description:
-        "Kobido, Massage des 5 Continents, Calme et harmonie (avec Reiki) et Jambes légères avec réflexologie plantaire, par Élodie Poirier, au bord de la Loire à Saint-Cyr-sur-Loire, près de Tours.",
-      url: site.url,
-      logo: `${site.url}/icon.png`,
-      image: [
-        `${site.url}/images/salon/salle-loire.jpg`,
-        `${site.url}/images/salon/fenetre-loire.jpg`,
-        `${site.url}/images/massages/visage-hero.jpg`,
-      ],
-      telephone: site.phone.href.replace("tel:", ""),
-      email: site.email,
-      address: postalAddress,
-      areaServed: [
-        "Saint-Cyr-sur-Loire",
-        "Tours",
-        "La Riche",
-        "Fondettes",
-        "Saint-Avertin",
-        "Joué-lès-Tours",
-      ].map((name) => ({ "@type": "City", name })),
-      openingHoursSpecification: site.hours.schema.map((slot) => ({
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: site.hours.schemaDays,
-        ...slot,
-      })),
-      priceRange: "100 € – 135 €",
-      currenciesAccepted: "EUR",
-      founder: { "@id": ids.practitioner },
-      employee: { "@id": ids.practitioner },
-      knowsAbout: [
-        "Kobido",
-        "Massage facial japonais",
-        "Massage des 5 Continents",
-        "Reiki",
-        "Réflexologie plantaire",
-      ],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Soins",
-        itemListElement: localServices.flatMap((service) =>
-          service.variants
-            .filter((v) => v.priceEuros !== null)
-            .map((v) => ({
-              "@type": "Offer",
-              price: v.priceEuros,
-              priceCurrency: "EUR",
-              itemOffered: {
-                "@type": "Service",
-                name: `${service.name} (${v.durationMinutes} min)`,
-              },
-            })),
-        ),
+export const siteGraph = (catalog: Catalog) => {
+  const range = catalog.priceRange();
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": ids.website,
+        url: site.url,
+        name: site.name,
+        alternateName: ["Horizon des sens", "horizondessens"],
+        inLanguage: "fr-FR",
+        publisher: { "@id": ids.business },
       },
-      potentialAction: {
-        "@type": "ReserveAction",
-        target: `${site.url}${routes.reserver}`,
-        name: "Réserver un soin",
+      {
+        "@type": "HealthAndBeautyBusiness",
+        "@id": ids.business,
+        name: site.name,
+        description:
+          "Kobido, Massage des 5 Continents, Calme et harmonie (avec Reiki) et Jambes légères avec réflexologie plantaire, par Élodie Poirier, au bord de la Loire à Saint-Cyr-sur-Loire, près de Tours.",
+        url: site.url,
+        logo: `${site.url}/icon.png`,
+        image: [
+          `${site.url}/images/salon/salle-loire.jpg`,
+          `${site.url}/images/salon/fenetre-loire.jpg`,
+          `${site.url}/images/massages/visage-hero.jpg`,
+        ],
+        telephone: site.phone.href.replace("tel:", ""),
+        email: site.email,
+        address: postalAddress,
+        areaServed: [
+          "Saint-Cyr-sur-Loire",
+          "Tours",
+          "La Riche",
+          "Fondettes",
+          "Saint-Avertin",
+          "Joué-lès-Tours",
+        ].map((name) => ({ "@type": "City", name })),
+        openingHoursSpecification: site.hours.schema.map((slot) => ({
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: site.hours.schemaDays,
+          ...slot,
+        })),
+        ...(range
+          ? {
+              priceRange:
+                range[0] === range[1]
+                  ? `${range[0]} €`
+                  : `${range[0]} € – ${range[1]} €`,
+            }
+          : {}),
+        currenciesAccepted: "EUR",
+        founder: { "@id": ids.practitioner },
+        employee: { "@id": ids.practitioner },
+        knowsAbout: [
+          "Kobido",
+          "Massage facial japonais",
+          "Massage des 5 Continents",
+          "Reiki",
+          "Réflexologie plantaire",
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Soins",
+          itemListElement: catalog.services.flatMap((service) =>
+            service.variants
+              .filter((v) => v.priceEuros !== null)
+              .map((v) => ({
+                "@type": "Offer",
+                price: v.priceEuros,
+                priceCurrency: "EUR",
+                itemOffered: {
+                  "@type": "Service",
+                  name: `${service.name} (${v.durationMinutes} min)`,
+                },
+              })),
+          ),
+        },
+        potentialAction: {
+          "@type": "ReserveAction",
+          target: `${site.url}${routes.reserver}`,
+          name: "Réserver un soin",
+        },
+        sameAs: [site.social.instagram, site.social.facebook],
       },
-      sameAs: [site.social.instagram, site.social.facebook],
-    },
-    {
-      "@type": "Person",
-      "@id": ids.practitioner,
-      name: site.practitioner,
-      jobTitle: "Praticienne en massage bien-être et Kobido",
-      image: `${site.url}/images/elodie/portrait.jpg`,
-      worksFor: { "@id": ids.business },
-      knowsAbout: [
-        "Kobido",
-        "Massage des 5 Continents",
-        "Reiki Usui",
-        "Réflexologie plantaire",
-      ],
-    },
-  ],
+      {
+        "@type": "Person",
+        "@id": ids.practitioner,
+        name: site.practitioner,
+        jobTitle: "Praticienne en massage bien-être et Kobido",
+        image: `${site.url}/images/elodie/portrait.jpg`,
+        worksFor: { "@id": ids.business },
+        knowsAbout: [
+          "Kobido",
+          "Massage des 5 Continents",
+          "Reiki Usui",
+          "Réflexologie plantaire",
+        ],
+      },
+    ],
+  };
 };
 
 /** Fil d'Ariane JSON-LD : [["Kobido", "/kobido"], …] après l'accueil. */

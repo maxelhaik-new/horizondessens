@@ -482,6 +482,11 @@ function TrialSelect({
  * Essais typographiques : petit onglet « Aa » au bord droit de l'écran, qui
  * ouvre le panneau des sélecteurs. Monte aussi l'application des polices du
  * contenu. Monté une seule fois, dans `layout.tsx`.
+ *
+ * Visible seulement en mode édition (03/12/2026, demande de Maxime) :
+ * masqué par `hidden`, réaffiché par `[data-cms-only]` dans les styles de
+ * l'éditeur (`src/cms/editor-styles.ts`). Les essais déjà choisis restent
+ * appliqués (`ContentFontsApplier`).
  */
 export function TrialsDock() {
   const [open, setOpen] = useState(false);
@@ -510,8 +515,8 @@ export function TrialsDock() {
   return (
     <div
       ref={ref}
-      data-cms-hide
-      className="fixed top-1/2 right-0 z-[70] -translate-y-1/2 font-sans"
+      data-cms-only
+      className="fixed top-1/2 right-0 z-[70] hidden -translate-y-1/2 font-sans"
     >
       <ContentFontsApplier />
       <button

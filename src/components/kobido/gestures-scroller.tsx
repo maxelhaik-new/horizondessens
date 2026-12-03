@@ -50,7 +50,7 @@ export function GesturesScroller({
   const current = items[active] ?? items[0];
 
   return (
-    <div className="mt-10 grid md:mt-16 lg:grid-cols-2 lg:gap-20">
+    <div className="mt-6 grid md:mt-16 lg:grid-cols-2 lg:gap-20">
       <div className="hidden lg:block">
         <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-card bg-night">
           <AnimatePresence initial={false}>
@@ -83,6 +83,7 @@ export function GesturesScroller({
         as="ol"
         until="lg"
         label={`${label}s`}
+        itemClassName="max-md:*:w-[72%] max-md:*:max-w-[19rem]"
         className="lg:flex lg:flex-col lg:py-[18vh]"
       >
         {items.map((item, i) => (
@@ -93,26 +94,26 @@ export function GesturesScroller({
             }}
             data-index={i}
             className={cn(
-              "flex flex-col gap-3 rounded-card bg-paper/70 p-2.5 pb-6 lg:min-h-[45vh] lg:justify-center lg:gap-5 lg:rounded-none lg:border-t lg:border-line lg:bg-transparent lg:p-0 lg:py-12 lg:last:border-b",
+              "flex flex-col gap-2 rounded-[1.5rem] bg-paper/70 p-2 pb-5 md:gap-3 md:rounded-card md:p-2.5 md:pb-6 lg:min-h-[45vh] lg:justify-center lg:gap-5 lg:rounded-none lg:border-t lg:border-line lg:bg-transparent lg:p-0 lg:py-12 lg:last:border-b",
             )}
           >
-            <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-[1.75rem] lg:hidden">
+            <div className="relative mb-2 aspect-[3/2] overflow-hidden rounded-[1.125rem] md:aspect-[4/3] md:rounded-[1.75rem] lg:hidden">
               <Image
                 {...item.edit?.image}
                 src={item.image}
                 alt=""
                 fill
-                sizes="(min-width: 768px) 46vw, 84vw"
+                sizes="(min-width: 768px) 46vw, 72vw"
                 className="object-cover"
               />
             </div>
-            <p className="px-3 text-eyebrow text-accent-800 lg:px-0">
+            <p className="px-3 text-eyebrow text-accent-800 max-md:text-[0.6875rem] lg:px-0">
               {label} {String(i + 1).padStart(2, "0")}
             </p>
             <h3
               {...item.edit?.title}
               className={cn(
-                "px-3 text-h4 font-serif tracking-[-0.02em] italic transition-opacity duration-500 lg:px-0 lg:text-h3",
+                "px-3 text-h4 font-serif tracking-[-0.02em] italic transition-opacity duration-500 max-md:text-[1.25rem] lg:px-0 lg:text-h3",
                 // Geste inactif : seul le titre (grand texte, contraste ≥ 3:1)
                 // s'efface ; le texte courant reste lisible (AA).
                 i !== active && "lg:opacity-60",
@@ -122,7 +123,7 @@ export function GesturesScroller({
             </h3>
             <p
               {...item.edit?.text}
-              className="max-w-md px-3 text-body text-pretty text-ink-soft lg:px-0 lg:text-lead"
+              className="max-w-md px-3 text-body text-pretty text-ink-soft max-md:text-[0.875rem] max-md:leading-[1.55] lg:px-0 lg:text-lead"
             >
               {item.text}
             </p>

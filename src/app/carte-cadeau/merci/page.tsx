@@ -73,10 +73,12 @@ async function Confirmation({
 
   if (result.status === "not-found") {
     return (
-      <div className="flex max-w-2xl flex-col gap-6">
-        <p className="text-eyebrow text-accent-800">Carte cadeau</p>
+      <div className="flex max-w-2xl flex-col gap-4 md:gap-6">
+        <p className="text-eyebrow text-accent-800 max-md:text-[0.6875rem]">
+          Carte cadeau
+        </p>
         <h1 className="text-display text-balance">Paiement non confirmé</h1>
-        <p className="text-lead text-pretty text-ink-soft">
+        <p className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]">
           Aucun paiement validé ne correspond à cette page. Si vous avez été
           débité, écrivez-moi : je vous envoie votre carte au plus vite.
         </p>
@@ -99,13 +101,15 @@ async function Confirmation({
   const sent = result.status === "sent";
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
-      <div className="flex flex-col gap-6">
-        <p className="text-eyebrow text-accent-800">Paiement reçu</p>
+    <div className="grid gap-8 md:gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
+      <div className="flex flex-col gap-4 md:gap-6">
+        <p className="text-eyebrow text-accent-800 max-md:text-[0.6875rem]">
+          Paiement reçu
+        </p>
         <h1 className="text-display text-balance">
           Merci, votre carte est {sent ? "en route" : "prête"}
         </h1>
-        <p className="text-lead text-pretty text-ink-soft">
+        <p className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.6]">
           {sent ? (
             <>
               Elle vient d&apos;être envoyée à{" "}
@@ -121,7 +125,7 @@ async function Confirmation({
             </>
           )}
         </p>
-        <p className="text-body text-pretty text-ink-soft">
+        <p className="text-body text-pretty text-ink-soft max-md:text-[0.875rem]">
           Pour réserver, {order.recipient} appelle le {site.phone.display} ou
           réserve en ligne, en indiquant le numéro de la carte.
         </p>

@@ -63,9 +63,9 @@ export function ContactForm() {
           );
       }}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-4 md:gap-5"
     >
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 md:gap-5">
         <Field label="Nom" htmlFor="contact-name" error={e.name}>
           <input
             id="contact-name"
@@ -125,7 +125,7 @@ export function ContactForm() {
           {contactSubjects.map((subject) => (
             <label
               key={subject}
-              className="flex cursor-pointer items-center gap-3 rounded-2xl bg-paper px-4 py-3.5 text-sm text-ink-soft transition-colors duration-300 hover:text-ink has-checked:bg-night has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-800"
+              className="flex cursor-pointer items-center gap-3 rounded-2xl bg-paper px-4 py-3 text-sm text-ink-soft transition-colors duration-300 hover:text-ink has-checked:bg-night has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-800 md:py-3.5"
             >
               <input
                 type="radio"
@@ -155,7 +155,7 @@ export function ContactForm() {
           placeholder="Dites-m'en un peu plus…"
           aria-invalid={Boolean(e.message) || undefined}
           aria-describedby={e.message ? "contact-message-error" : undefined}
-          className={cn(fieldClass, "min-h-36 resize-y")}
+          className={cn(fieldClass, "min-h-28 resize-y md:min-h-36")}
         />
       </Field>
 

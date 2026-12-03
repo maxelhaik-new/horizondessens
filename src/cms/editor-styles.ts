@@ -38,8 +38,10 @@ html[data-cms-mode="edit"] img[data-cms-draft] {
 
 /* Le bandeau défilant s'arrête pour pouvoir cliquer sur un mot. */
 html[data-cms-mode="edit"] .animate-marquee { animation-play-state: paused !important; }
-/* Barre « Réserver » mobile et bandeau cookies : sous la barre d'édition. */
+/* Bandeau cookies : sous la barre d'édition. */
 html[data-cms-mode] [data-cms-hide] { display: none !important; }
+/* Outils réservés aux éditeurs (essais typographiques « Aa »). */
+html[data-cms-mode] [data-cms-only] { display: block !important; }
 
 @keyframes cms-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 @keyframes cms-flash { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

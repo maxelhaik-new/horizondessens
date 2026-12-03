@@ -109,27 +109,43 @@ test("menu : entrées identiques, sous-menu Soins, retour, fermeture", async ({
   await expect(main).toHaveJSProperty("inert", false);
 });
 
-test("rail des soins : défilement horizontal aimanté et jauge", async ({
+test("rail du parcours (Le salon) : aimantation et jauge", async ({ page }) => {
+  await open(page, "/le-salon");
+  const rail = page.getByRole("list", { name: "Mon parcours" });
+  await rail.scrollIntoViewIfNeeded();
+  // Aimantation déclarée (WebKit de Playwright ne ré-aimante pas après un
+  // défilement programmé : le geste réel est vérifié dans le simulateur).
+  const snap = await rail.evaluate((el) => ({
+    type: getComputedStyle(el).scrollSnapType,
+    align: getComputedStyle(el.children[0]).scrollSnapAlign,
+  }));
+  expect(snap.type).toContain("mandatory");
+  expect(snap.align).toContain("start");
+  // Jauge : passe à la deuxième carte quand on y défile.
+  await rail.evaluate((el: HTMLElement) => {
+    const second = el.children[1] as HTMLElement;
+    el.scrollTo({ left: second.offsetLeft - el.offsetLeft - 20 });
+  });
+  await expect(page.getByText(/^02 \/ 0\d$/)).toBeVisible();
+});
+
+test("accueil : les soins tiennent dans un écran, chaque ligne mène au soin", async ({
   page,
 }) => {
   await open(page, "/");
-  const rail = page.getByRole("list", { name: "Les soins" });
-  await rail.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  // WebKit mobile ne simule ni la molette ni le glissement : on fait
-  // défiler de 220 px en JS (plus d'une demi-carte), l'aimantation CSS doit finir le mouvement.
-  await rail.evaluate((el) => el.scrollBy({ left: 220, behavior: "smooth" }));
-  await page.waitForTimeout(1500);
-  const { left, starts } = await rail.evaluate((el: HTMLElement) => ({
-    left: el.scrollLeft,
-    starts: Array.from(el.children).map(
-      (c) => (c as HTMLElement).offsetLeft - el.offsetLeft - 20,
-    ),
+  const list = page.getByRole("list", { name: "Les soins" });
+  await list.scrollIntoViewIfNeeded();
+  const { height, viewport } = await list.evaluate((el) => ({
+    height: el.getBoundingClientRect().height,
+    viewport: window.innerHeight,
   }));
-  expect(left).toBeGreaterThan(0);
-  // Aimanté : arrêté au début d'une carte (à 2 px près).
-  expect(starts.some((s) => Math.abs(s - left) <= 2)).toBe(true);
-  await expect(page.getByText(/^0[2-4] \/ 04$/)).toBeVisible();
+  // Liste compacte (passe mobile du 02/12/2026) : plus de rail.
+  expect(height).toBeLessThan(viewport);
+  const rows = list.locator(":scope > li");
+  await expect(rows).toHaveCount(4);
+  await expect(
+    rows.first().getByRole("link", { name: /Découvrir : Kobido/ }),
+  ).toHaveAttribute("href", "/kobido");
 });
 
 test("en-tête : masqué en descendant, de retour en remontant", async ({

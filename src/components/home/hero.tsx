@@ -9,6 +9,8 @@ import { routes } from "@/lib/navigation";
  * §1 Hero plein cadre (Serelin) : pastille, titre italique révélé mot à mot,
  * accroche, CTA, puis 4 faits clés en italique (à la place des chiffres).
  * Animations 100 % CSS : visibles sans attendre le JS (LCP, SEO).
+ * Mobile (02/12/2026) : 88 % de l'écran, pour que le haut des soins
+ * dépasse et invite à descendre.
  */
 export async function Hero() {
   const c = await getContents([
@@ -18,7 +20,7 @@ export async function Hero() {
   ] as const);
 
   return (
-    <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-night text-white">
+    <section className="relative isolate flex min-h-[88svh] flex-col overflow-hidden bg-night text-white md:min-h-[100svh]">
       <Image
         {...c.edit("home.hero.image")}
         src={c["home.hero.image"].src}
@@ -50,10 +52,7 @@ export async function Hero() {
           >
             {c["home.hero.lead"]}
           </p>
-          <div
-            data-hero-cta
-            className="flex animate-rise flex-wrap items-center gap-x-8 gap-y-4 pt-2 [animation-delay:650ms]"
-          >
+          <div className="flex animate-rise flex-wrap items-center gap-x-8 gap-y-4 pt-2 [animation-delay:650ms]">
             <ButtonLink href={routes.reserver} variant="light">
               Choisir un soin
             </ButtonLink>

@@ -1,72 +1,74 @@
 import Image from "next/image";
 
-import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { InView } from "@/components/motion/in-view";
+import { Reveal } from "@/components/motion/reveal";
 import { SplitWords } from "@/components/motion/split-words";
 import { getContents } from "@/content/get-content";
 import { cn } from "@/lib/cn";
-import { Rail } from "@/components/ui/rail";
 
 /*
- * Mobile : rail horizontal aimanté (images en 4:5).
- * Emplacements de la mosaïque (6 colonnes, rangées fixes dès 48rem) :
- *  ┌──────────┬────┐
- *  │    0     │ 1  │
- *  │          ├────┤
- *  ├────┬─────┤ 2  │
- *  │ 3  │  4  │    │
- *  │    ├─────┴────┤
- *  │    │    5     │
- *  └────┴──────────┘
+ * Mosaïque de toutes les images du lieu, ouverte en cascade à l'arrivée
+ * (`.tile-in`, CSS). Mobile : 6 colonnes, 6 rangées basses, la colonne de
+ * droite décalée d'une demi-image (tout le lieu d'un coup d'œil, sans rail).
+ *  Mobile                   Desktop (≥ 48rem)
+ *  ┌────────┬───┐           ┌──────────┬────┐
+ *  │   0    │ 1 │           │    0     │ 1  │
+ *  │        ├───┤           │          ├────┤
+ *  ├───┬────┤ 2 │           ├────┬─────┤ 2  │
+ *  │ 3 │ 4  ├───┤           │ 3  │  4  │    │
+ *  │   │    │ 5 │           │    ├─────┴────┤
+ *  └───┴────┴───┘           │    │    5     │
+ *                           └────┴──────────┘
  */
 const slots = [
-  "md:col-span-4 md:row-span-2",
-  "md:col-span-2",
-  "md:col-span-2 md:row-span-2",
-  "md:col-span-2 md:row-span-2",
-  "md:col-span-2",
-  "md:col-span-4",
+  "col-span-4 row-span-3 md:row-span-2",
+  "col-span-2 row-span-2 md:row-span-1",
+  "col-span-2 row-span-2",
+  "col-span-2 row-span-3 md:row-span-2",
+  "col-span-2 row-span-3 md:row-span-1",
+  "col-span-2 row-span-2 md:col-span-4 md:row-span-1",
 ];
 
-/** Le lieu : texte d'introduction, mosaïque de toutes les images, atouts. */
+/** Le lieu : texte d'introduction et mosaïque de toutes les images. */
 export async function SalonPlace() {
   const c = await getContents([
     "salon.lieu.title",
     "salon.lieu.text",
     "salon.lieu.gallery",
-    "salon.details.items",
   ] as const);
   const gallery = c["salon.lieu.gallery"];
 
   return (
     <section className="section-y">
-      <div className="container-site flex flex-col gap-10 md:gap-16">
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+      <div className="container-site flex flex-col gap-6 md:gap-16">
+        <div className="grid gap-3 md:gap-6 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <SplitWords
             text={c["salon.lieu.title"]}
             edit={c.edit("salon.lieu.title")}
-            className="text-h2 text-balance"
+            className="text-h2 text-balance max-md:text-[2rem]"
           />
           <Reveal>
             <p
               {...c.edit("salon.lieu.text")}
-              className="text-lead text-pretty text-ink-soft lg:pt-3"
+              className="text-lead text-pretty text-ink-soft max-md:text-[0.9375rem] max-md:leading-[1.55] lg:pt-3"
             >
               {c["salon.lieu.text"]}
             </p>
           </Reveal>
         </div>
 
-        <div>
-          <Rail
-            label="Le salon en images"
-            className="md:grid md:grid-cols-6 md:grid-rows-[repeat(4,clamp(12rem,18vw,16rem))] md:gap-4"
+        <InView>
+          <ul
+            aria-label="Le salon en images"
+            className="grid auto-rows-[4rem] grid-cols-6 gap-1.5 min-[400px]:auto-rows-[4.5rem] md:grid-rows-[repeat(4,clamp(12rem,18vw,16rem))] md:gap-4"
           >
             {gallery.map((item, i) => (
               <li
                 key={i}
+                style={{ "--i": i } as React.CSSProperties}
                 className={cn(
-                  "group relative aspect-[4/5] overflow-hidden rounded-panel md:aspect-auto",
-                  slots[i] ?? "md:col-span-2",
+                  "tile-in group relative overflow-hidden rounded-[1.125rem] md:rounded-panel",
+                  slots[i] ?? "col-span-2 row-span-2",
                 )}
               >
                 <Image
@@ -74,48 +76,19 @@ export async function SalonPlace() {
                   src={item.src}
                   alt={item.alt}
                   fill
-                  sizes="(min-width: 768px) 60vw, 84vw"
+                  sizes="(min-width: 768px) 60vw, 60vw"
                   className="object-cover transition-transform duration-[1.2s] ease-serelin group-hover:scale-105"
                 />
                 <span
                   {...c.edit("salon.lieu.gallery", i, "caption")}
-                  className="absolute bottom-3 left-3 rounded-full bg-paper-soft/85 px-3.5 py-2 text-xs font-medium text-ink backdrop-blur-md md:bottom-5 md:left-5 md:px-4 md:text-sm"
+                  className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] rounded-[0.625rem] bg-paper-soft/85 px-2 py-1 text-[0.6875rem] leading-tight font-medium text-ink backdrop-blur-md md:bottom-5 md:left-5 md:rounded-full md:px-4 md:py-2 md:text-sm"
                 >
                   {item.caption}
                 </span>
               </li>
             ))}
-          </Rail>
-        </div>
-
-        <RevealGroup
-          as="ol"
-          className="grid gap-7 border-t border-line pt-8 md:grid-cols-3 md:gap-12 md:pt-10"
-        >
-          {c["salon.details.items"].map((item, i) => (
-            <RevealItem
-              key={i}
-              as="li"
-              className="flex flex-col gap-2 md:gap-3"
-            >
-              <span className="text-sm font-medium text-accent-800 tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3
-                {...c.edit("salon.details.items", i, "title")}
-                className="text-h4"
-              >
-                {item.title}
-              </h3>
-              <p
-                {...c.edit("salon.details.items", i, "text")}
-                className="text-body text-pretty text-ink-soft"
-              >
-                {item.text}
-              </p>
-            </RevealItem>
-          ))}
-        </RevealGroup>
+          </ul>
+        </InView>
       </div>
     </section>
   );

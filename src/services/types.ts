@@ -1,21 +1,3 @@
-/**
- * Prestation réservable. Source de vérité : SimplyBook (nom, durées, prix).
- * L'éditorial (sous-titre, description, image) vit dans le registre de
- * contenu sous `service.<slug>.*`.
- */
-export type ServiceVariant = {
-  durationMinutes: number;
-  /** `null` = tarif non communiqué. */
-  priceEuros: number | null;
-  /**
-   * ID de la prestation SimplyBook « 2026 » correspondante (une par durée),
-   * utilisée par le module de réservation intégré (API REST publique).
-   * Absent : réservation en ligne indisponible pour cette durée (repli :
-   * téléphone et formulaire de contact). Jamais d'ID d'une prestation legacy.
-   */
-  simplybookId?: number;
-};
-
 export type ServiceSlug =
   | "kobido"
   | "calme-et-harmonie"
@@ -23,9 +5,47 @@ export type ServiceSlug =
   | "jambes-legeres"
   | "rituel-horizon";
 
-export type Service = {
+/**
+ * Soin tel que défini dans le code (`local-services.ts`) : structure et
+ * réglages par défaut. Une variante = une prestation SimplyBook « 2026 ».
+ */
+export type LocalService = {
   /** Slug stable utilisé dans le code et les clés de contenu (`service.<slug>.*`). */
   slug: ServiceSlug;
   name: string;
+  variants: {
+    /**
+     * ID de la prestation SimplyBook « 2026 » (une par durée), identité
+     * stable de la variante (clé `catalog.variant.<id>`). Jamais l'ID
+     * d'une prestation legacy.
+     */
+    simplybookId: number;
+    durationMinutes: number;
+    /** `null` = tarif non communiqué. */
+    priceEuros: number | null;
+  }[];
+};
+
+/** Formule d'un soin, réglages du catalogue appliqués (`src/services/catalog/`). */
+export type ServiceVariant = {
+  simplybookId: number;
+  durationMinutes: number;
+  /** Prix AFFICHÉ : prix promo si une promo est active, sinon prix normal. */
+  priceEuros: number | null;
+  /** Prix normal (hors promo). */
+  regularPriceEuros: number | null;
+  onPromo: boolean;
+  /** Prix promo enregistré (même promo éteinte). */
+  promoPriceEuros: number | null;
+  visible: boolean;
+};
+
+export type Service = {
+  slug: ServiceSlug;
+  name: string;
+  /** Visible sur le site (réglage ET au moins une formule visible). */
+  visible: boolean;
+  /** Réglage « visible » seul (interrupteur de l'éditeur). */
+  settingsVisible: boolean;
   variants: ServiceVariant[];
 };

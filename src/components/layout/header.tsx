@@ -7,10 +7,11 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { SoinsMenu } from "@/components/layout/soins-menu";
-import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/cn";
-import { legalNav, mainNav, routes } from "@/lib/navigation";
-import { servicePages } from "@/services/pages";
+import { legalNav, routes } from "@/lib/navigation";
+
+import { AnnouncementPopup } from "./announcement-popup";
+import { useSiteNav } from "./site-nav";
 
 /** Pages sans hero sombre : en-tête opaque dès le haut de page. */
 const lightPages: readonly string[] = [
@@ -23,29 +24,21 @@ const lightPages: readonly string[] = [
   routes.contact,
 ];
 
-/** Pages de soin : la barre mobile mène au module de la page (`#reserver`). */
-const servicePagePaths: readonly string[] = [
-  routes.kobido,
-  ...Object.values(servicePages).map((page) => page.path),
-];
-
 /**
  * En-tête en pilule flottante (Serelin) : transparente sur le hero sombre,
- * blanche translucide dès qu'on défile. Mobile : menu plein écran et barre
- * « Réserver » fixe en bas.
+ * blanche translucide dès qu'on défile. Mobile : menu plein écran. La barre
+ * « Réserver » flottante en bas de l'écran a été retirée le 03/12/2026
+ * (demande de Maxime) : les appels à réserver sont dans les pages.
  */
 export function Header() {
+  const { mainNav, announcement, editing } = useSiteNav();
   const [scrolled, setScrolled] = useState(false);
   // Mobile et tablette : l'en-tête s'efface quand on descend, revient dès
   // qu'on remonte (environ 90 px d'écran rendus au contenu).
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  const [heroCtaVisible, setHeroCtaVisible] = useState(false);
   const pathname = usePathname();
   const lightPage = lightPages.includes(pathname);
-  const bookHref = servicePagePaths.includes(pathname)
-    ? "#reserver"
-    : routes.reserver;
 
   useEffect(() => {
     // Hystérésis : il faut descendre de 12 px pour masquer, remonter de
@@ -74,27 +67,6 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // La barre « Réserver » mobile double le bouton du hero tant qu'il est à
-  // l'écran, et le module de réservation (`#reserver`) quand on y est : on
-  // la masque tant que l'un des deux est visible.
-  useEffect(() => {
-    const targets = document.querySelectorAll("[data-hero-cta], #reserver");
-    if (targets.length === 0) return;
-    const visible = new Set<Element>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      setHeroCtaVisible(visible.size > 0);
-    });
-    targets.forEach((target) => observer.observe(target));
-    return () => {
-      observer.disconnect();
-      setHeroCtaVisible(false);
-    };
-  }, [pathname]);
-
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -108,6 +80,7 @@ export function Header() {
   return (
     <>
       <header
+        data-chrome-skip
         className={cn(
           "fixed inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] transition-transform duration-500 ease-soft motion-reduce:transition-none md:pt-4",
           hidden && !open && "max-lg:-translate-y-[calc(100%+0.5rem)]",
@@ -182,34 +155,19 @@ export function Header() {
         </div>
       </header>
 
+      {announcement && announcement.href === pathname && !open ? (
+        <AnnouncementPopup
+          key={announcement.title}
+          announcement={announcement}
+          editing={editing}
+        />
+      ) : null}
+
       <MobileMenu
         id="menu-mobile"
         open={open}
         onNavigate={() => setOpen(false)}
       />
-
-      {/* Barre de réservation mobile, toujours à portée de pouce (sauf sur
-          Réserver, et sur Contact où le formulaire est l'action principale) */}
-      {pathname !== routes.reserver && pathname !== routes.contact && (
-        <div
-          data-cms-hide
-          className={cn(
-            "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 transition-[opacity,scale] duration-500 ease-soft sm:hidden",
-            (open || heroCtaVisible) &&
-              "pointer-events-none scale-95 opacity-0",
-          )}
-          aria-hidden={open || heroCtaVisible}
-          inert={open || heroCtaVisible}
-        >
-          <ButtonLink
-            href={bookHref}
-            variant="primary"
-            className="w-full justify-between"
-          >
-            {bookHref === "#reserver" ? "Réserver ce soin" : "Choisir un soin"}
-          </ButtonLink>
-        </div>
-      )}
     </>
   );
 }

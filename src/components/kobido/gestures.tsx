@@ -1,3 +1,4 @@
+import { eyebrowAsLabel } from "@/components/ui/eyebrow";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getContents } from "@/content/get-content";
 
@@ -12,12 +13,15 @@ export async function KobidoGestures() {
   ] as const);
 
   return (
-    <section className="bg-[linear-gradient(180deg,var(--color-paper),var(--color-blush))] section-y">
+    <section className="bg-[linear-gradient(180deg,var(--color-paper),var(--color-blush))] section-y max-md:pt-8 max-md:pb-10">
       <div className="container-site">
         <SectionHeading
           eyebrow={c["kobido.gestes.eyebrow"]}
           title={c["kobido.gestes.title"]}
           align="left"
+          className="max-md:gap-2"
+          eyebrowClassName={eyebrowAsLabel}
+          titleClassName="max-md:text-[1.75rem] max-md:leading-[1.15]"
           edit={{
             eyebrow: c.edit("kobido.gestes.eyebrow"),
             title: c.edit("kobido.gestes.title"),
