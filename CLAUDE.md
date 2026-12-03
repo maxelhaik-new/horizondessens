@@ -240,6 +240,10 @@ Vérifié : typecheck, lint, format, `content:check` et build OK, page statique.
 - Vérifié en 390 px (prod-local) et en 1440 px (structure desktop inchangée, réassurance masquée par le repli). **Simulateur iPhone 18 Pro (03/12, soir)** : les cinq sections OK (philosophie et séance, offres, réservation du 5 Continents avec créneaux réels, appel final du salon, « Comment ça marche »). Non testé : vrai iPhone.
 - ⚠️ Simulateur : un glissement rapide qui part du bas de l'écran ouvre la vue des onglets de Safari ; partir de y ≤ 650 pt.
 
+## Mise en production du 03/12/2026 (soir)
+- Commit `f73fe5e` poussé sur `main` à la demande de Maxime, production Vercel redéployée et contrôlée (6 pages en 200, nouvelles sections mobiles servies). Admin des soins, passes mobiles, ChromeTint et suppression de la barre flottante sont **en ligne**.
+- État publié du catalogue à ce moment : annonce `catalog.banner` **éteinte** (le « -20 % » n'est plus affiché), Jambes légères à **130 €** sans promo. Aucune nouvelle variable Vercel ni migration Supabase nécessaire (`SUPABASE_SECRET_KEY` ne sert qu'aux tests).
+
 ## Plein écran sur iPhone : teinte de la barre d'état et de la barre d'outils (03/12/2026)
 - Demande de Maxime : expérience toujours immersive (le menu mobile laissait des bandes claires en haut et en bas dans Safari).
 - **Cause** : Safari 26 ignore `theme-color` et teinte la barre d'état et la barre d'outils avec le fond d'un élément **fixé au bord** (≥ 90 % de large, > 10 px de haut, point à 4 px du haut / 3 px du bas, sans `backdrop-filter`), sinon avec le fond de `<body>`/`<html>`. Il **garde en mémoire** l'élément lu : pour changer de couleur, il faut le remplacer.
